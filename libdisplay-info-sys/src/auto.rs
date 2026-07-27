@@ -3,14 +3,25 @@ macro_rules! auto_import {
         #[cfg_attr(docsrs, cfg(feature = "v0_1"))]
         #[cfg_attr(
             not(docsrs),
-            cfg(all(feature = "v0_1", not(feature = "v0_2"), not(feature = "v0_3")))
+            cfg(all(
+                feature = "v0_1",
+                not(feature = "v0_2"),
+                not(feature = "v0_3"),
+                not(feature = "v0_4")
+            ))
         )]
         pub use crate::v0_1::$mod_name::*;
         #[cfg_attr(docsrs, cfg(feature = "v0_2"))]
-        #[cfg_attr(not(docsrs), cfg(all(feature = "v0_2", not(feature = "v0_3"))))]
+        #[cfg_attr(
+            not(docsrs),
+            cfg(all(feature = "v0_2", not(feature = "v0_3"), not(feature = "v0_4")))
+        )]
         pub use crate::v0_2::$mod_name::*;
-        #[cfg(feature = "v0_3")]
+        #[cfg_attr(docsrs, cfg(feature = "v0_3"))]
+        #[cfg_attr(not(docsrs), cfg(all(feature = "v0_3", not(feature = "v0_4"))))]
         pub use crate::v0_3::$mod_name::*;
+        #[cfg(feature = "v0_4")]
+        pub use crate::v0_4::$mod_name::*;
     };
 }
 
@@ -25,11 +36,62 @@ macro_rules! auto_mod {
 pub mod cta {
     auto_import!(cta);
 
-    #[cfg(feature = "v0_3")]
+    #[cfg(any(feature = "v0_3", feature = "v0_4"))]
     pub use polyfills::*;
-    #[cfg(feature = "v0_3")]
+    // These are thin shims around the ffi functions, their safety requirements
+    // are the ones of the ffi functions they forward to.
+    #[allow(clippy::missing_safety_doc)]
+    #[cfg(any(feature = "v0_3", feature = "v0_4"))]
     mod polyfills {
         use super::*;
+
+        // libdisplay-info 0.4 renamed the CTA-861 video format API to make the
+        // `di_cta_vic` newtype explicit. Map the old names onto the new ones so
+        // that dependents only have to care about the changed `vic` field type.
+        #[cfg(feature = "v0_4")]
+        pub type di_cta_video_format = di_cta_vic_video_format;
+        #[cfg(feature = "v0_4")]
+        pub unsafe fn di_cta_video_format_from_vic(vic: u8) -> *const di_cta_video_format {
+            di_cta_vic_video_format_from_vic(di_cta_vic { code: vic })
+        }
+        #[cfg(feature = "v0_4")]
+        pub unsafe fn di_cta_video_format_to_vic(format: *const di_cta_video_format) -> u8 {
+            di_cta_vic_video_format_to_vic(format).code
+        }
+
+        // The HDMI video format API lost its `di_cta_` prefix in 0.4 and gained
+        // the `di_hdmi_vic` newtype.
+        #[cfg(feature = "v0_4")]
+        pub type di_cta_hdmi_video_format = di_hdmi_vic_video_format;
+        #[cfg(feature = "v0_4")]
+        pub unsafe fn di_cta_hdmi_video_format_from_hdmi_vic(
+            hdmi_vic: u8,
+        ) -> *const di_cta_hdmi_video_format {
+            di_hdmi_vic_video_format_from_vic(di_hdmi_vic { code: hdmi_vic })
+        }
+
+        #[cfg(feature = "v0_4")]
+        pub type di_cta_video_format_picture_aspect_ratio =
+            di_cta_vic_video_format_picture_aspect_ratio;
+        #[cfg(feature = "v0_4")]
+        pub const di_cta_video_format_picture_aspect_ratio_DI_CTA_VIDEO_FORMAT_PICTURE_ASPECT_RATIO_4_3: di_cta_video_format_picture_aspect_ratio = di_cta_vic_video_format_picture_aspect_ratio_DI_CTA_VIC_VIDEO_FORMAT_PICTURE_ASPECT_RATIO_4_3;
+        #[cfg(feature = "v0_4")]
+        pub const di_cta_video_format_picture_aspect_ratio_DI_CTA_VIDEO_FORMAT_PICTURE_ASPECT_RATIO_16_9: di_cta_video_format_picture_aspect_ratio = di_cta_vic_video_format_picture_aspect_ratio_DI_CTA_VIC_VIDEO_FORMAT_PICTURE_ASPECT_RATIO_16_9;
+        #[cfg(feature = "v0_4")]
+        pub const di_cta_video_format_picture_aspect_ratio_DI_CTA_VIDEO_FORMAT_PICTURE_ASPECT_RATIO_64_27: di_cta_video_format_picture_aspect_ratio = di_cta_vic_video_format_picture_aspect_ratio_DI_CTA_VIC_VIDEO_FORMAT_PICTURE_ASPECT_RATIO_64_27;
+        #[cfg(feature = "v0_4")]
+        pub const di_cta_video_format_picture_aspect_ratio_DI_CTA_VIDEO_FORMAT_PICTURE_ASPECT_RATIO_256_135: di_cta_video_format_picture_aspect_ratio = di_cta_vic_video_format_picture_aspect_ratio_DI_CTA_VIC_VIDEO_FORMAT_PICTURE_ASPECT_RATIO_256_135;
+
+        #[cfg(feature = "v0_4")]
+        pub type di_cta_video_format_sync_polarity = di_cta_vic_video_format_sync_polarity;
+        #[cfg(feature = "v0_4")]
+        pub const di_cta_video_format_sync_polarity_DI_CTA_VIDEO_FORMAT_SYNC_NEGATIVE:
+            di_cta_video_format_sync_polarity =
+            di_cta_vic_video_format_sync_polarity_DI_CTA_VIC_VIDEO_FORMAT_SYNC_NEGATIVE;
+        #[cfg(feature = "v0_4")]
+        pub const di_cta_video_format_sync_polarity_DI_CTA_VIDEO_FORMAT_SYNC_POSITIVE:
+            di_cta_video_format_sync_polarity =
+            di_cta_vic_video_format_sync_polarity_DI_CTA_VIC_VIDEO_FORMAT_SYNC_POSITIVE;
 
         pub unsafe fn di_cta_data_block_get_sads(
             data_block: *const di_cta_data_block,
@@ -257,10 +319,35 @@ pub mod cta {
 auto_mod!(cvt);
 auto_mod!(displayid);
 pub mod displayid2 {
-    #[cfg(feature = "v0_3")]
+    #[cfg_attr(docsrs, cfg(feature = "v0_3"))]
+    #[cfg_attr(not(docsrs), cfg(all(feature = "v0_3", not(feature = "v0_4"))))]
     pub use crate::v0_3::displayid2::*;
+    #[cfg(feature = "v0_4")]
+    pub use crate::v0_4::displayid2::*;
 }
 auto_mod!(dmt);
-auto_mod!(edid);
+pub mod edid {
+    auto_import!(edid);
+
+    #[cfg(feature = "v0_4")]
+    pub use polyfills::*;
+    #[allow(clippy::missing_safety_doc)]
+    #[cfg(feature = "v0_4")]
+    mod polyfills {
+        use super::*;
+
+        /// libdisplay-info 0.4 moved this getter to `<libdisplay-info/dmt.h>`.
+        ///
+        /// `di_edid_standard_timing` is an opaque type declared in both headers,
+        /// so the pointer is cast to the `dmt` module's declaration of it.
+        pub unsafe fn di_edid_standard_timing_get_dmt(
+            t: *const di_edid_standard_timing,
+        ) -> *const crate::v0_4::dmt::di_dmt_timing {
+            crate::v0_4::dmt::di_dmt_timing_from_edid_standard_timing(
+                t as *const crate::v0_4::dmt::di_edid_standard_timing,
+            )
+        }
+    }
+}
 auto_mod!(gtf);
 auto_mod!(info);
