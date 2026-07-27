@@ -20,8 +20,9 @@ rustdoc-args = ["--cfg", "docsrs"]
 # Version features are cumulative: a newer native library provides everything
 # older ones did, so `v0_4` implies `v0_3` implies `v0_2`.
 #
-# Enabling one is only needed to pin a version, the build script enables the
-# features matching the native library selected by `libdisplay-info-sys`.
+# Enabling one is only needed to opt into newer safe APIs or pin a minimum
+# native version. ABI compatibility is selected automatically from the native
+# library version detected by `libdisplay-info-sys`.
 v0_2 = ["libdisplay-info-sys/v0_2"]
 v0_3 = ["v0_2", "libdisplay-info-sys/v0_3"]
 v0_4 = ["v0_3", "libdisplay-info-sys/v0_4"]
