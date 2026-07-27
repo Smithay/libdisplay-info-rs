@@ -4,7 +4,7 @@ categories = ["api-bindings"]
 description = "EDID and DisplayID library."
 documentation = "https://docs.rs/libdisplay-info/"
 edition = "2021"
-version = "0.3.0"
+version = "0.4.0"
 keywords = ["libdisplay", "DisplayID", "EDID"]
 license = "MIT"
 name = "libdisplay-info"
@@ -17,11 +17,18 @@ all-features = true
 rustdoc-args = ["--cfg", "docsrs"]
 
 [features]
+# Version features are cumulative: a newer native library provides everything
+# older ones did, so `v0_4` implies `v0_3` implies `v0_2`.
+#
+# Enabling one is only needed to opt into newer safe APIs or pin a minimum
+# native version. ABI compatibility is selected automatically from the native
+# library version detected by `libdisplay-info-sys`.
 v0_2 = ["libdisplay-info-sys/v0_2"]
-v0_3 = ["libdisplay-info-sys/v0_3"]
+v0_3 = ["v0_2", "libdisplay-info-sys/v0_3"]
+v0_4 = ["v0_3", "libdisplay-info-sys/v0_4"]
 
 [dependencies]
-libdisplay-info-sys = { version = "0.3.0", path = "../libdisplay-info-sys", features = ["auto"] }
+libdisplay-info-sys = { version = "0.4.0", path = "../libdisplay-info-sys", features = ["auto"] }
 libc = "0.2.155"
 thiserror = "2.0.9"
 libdisplay-info-derive = { version = "0.1.1", path = "../libdisplay-info-derive" }

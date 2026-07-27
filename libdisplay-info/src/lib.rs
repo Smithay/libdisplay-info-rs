@@ -1,15 +1,17 @@
 #![cfg_attr(docsrs, feature(doc_auto_cfg))]
+//! Safe bindings for libdisplay-info.
+//!
+//! API that was added in a newer native release is gated behind the `v0_2`,
+//! `v0_3` and `v0_4` features, which require a native library of at least that
+//! version. They are cumulative: `v0_4` implies `v0_3` implies `v0_2`.
+//!
+//! Adapting to ABI changes of the native library needs no feature, the build
+//! script follows the version detected by `libdisplay-info-sys`.
 
 use std::{
     ffi::{c_char, CStr},
     marker::PhantomData,
 };
-
-#[cfg(not(docsrs))]
-mod feature_check {
-    #[cfg(all(feature = "v0_2", feature = "v0_3"))]
-    compile_error!("Either feature \"v0_2\" or \"v0_3\" must be enabled, but not both.");
-}
 
 pub use libdisplay_info_sys as ffi;
 
