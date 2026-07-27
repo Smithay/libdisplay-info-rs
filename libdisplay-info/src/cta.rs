@@ -86,8 +86,7 @@ pub enum VideoFormatSyncPolarity {
 }
 
 /// A CTA-861 video format, defined in section 4.
-#[derive(Debug, Copy, Clone, FFIFrom)]
-#[ffi(ffi::cta::di_cta_video_format)]
+#[derive(Debug, Copy, Clone)]
 pub struct VideoFormat {
     pub vic: u8,
     pub h_active: i32,
@@ -103,6 +102,40 @@ pub struct VideoFormat {
     pub pixel_clock_hz: i64,
     pub interlaced: bool,
     pub picture_aspect_ratio: VideoFormatPictureAspectRatio,
+}
+
+/// Extract the VIC code from its ffi representation.
+///
+/// libdisplay-info 0.4 wraps VICs in a `di_cta_vic` struct, before that a plain
+/// `u8` was used.
+#[cfg(not(libdisplay_info_v0_4))]
+fn vic_code(vic: u8) -> u8 {
+    vic
+}
+#[cfg(libdisplay_info_v0_4)]
+fn vic_code(vic: ffi::cta::di_cta_vic) -> u8 {
+    vic.code
+}
+
+impl From<ffi::cta::di_cta_video_format> for VideoFormat {
+    fn from(value: ffi::cta::di_cta_video_format) -> Self {
+        Self {
+            vic: vic_code(value.vic),
+            h_active: value.h_active,
+            v_active: value.v_active,
+            h_front: value.h_front,
+            v_front: value.v_front,
+            h_sync: value.h_sync,
+            v_sync: value.v_sync,
+            h_back: value.h_back,
+            v_back: value.v_back,
+            h_sync_polarity: value.h_sync_polarity.into(),
+            v_sync_polarity: value.v_sync_polarity.into(),
+            pixel_clock_hz: value.pixel_clock_hz,
+            interlaced: value.interlaced,
+            picture_aspect_ratio: value.picture_aspect_ratio.into(),
+        }
+    }
 }
 
 impl VideoFormat {
@@ -417,7 +450,7 @@ impl DataBlockRef {
     pub fn did_type_vii_timing(&self) -> Option<VIITimingBlock> {
         VIITimingBlock::from_ptr(unsafe {
             ffi::cta::di_cta_data_block_get_did_type_vii_timing(self.0)
-                as *const ffi::cta::di_cta_type_vii_timing_block
+                .cast::<ffi::cta::di_cta_type_vii_timing_block>()
         })
     }
 
@@ -1453,13 +1486,23 @@ pub struct HdrDynamicMetadataBlock {
 }
 
 /// A Short Video Descriptor (SVD).
-#[derive(Debug, Copy, Clone, FFIFrom)]
-#[ffi(ffi::cta::di_cta_svd)]
+#[derive(Debug, Copy, Clone)]
 pub struct Svd {
     pub vic: u8,
     #[cfg(feature = "v0_3")]
     pub original_index: u8,
     pub native: bool,
+}
+
+impl From<ffi::cta::di_cta_svd> for Svd {
+    fn from(value: ffi::cta::di_cta_svd) -> Self {
+        Self {
+            vic: vic_code(value.vic),
+            #[cfg(feature = "v0_3")]
+            original_index: value.original_index,
+            native: value.native,
+        }
+    }
 }
 
 #[derive(Debug, Copy, Clone, FFIFrom)]
@@ -1802,8 +1845,7 @@ pub enum SvrType {
 }
 
 /// Short Video Reference, defined in section 7.5.12.
-#[derive(Debug, Copy, Clone, FFIFrom)]
-#[ffi(ffi::cta::di_cta_svr)]
+#[derive(Debug, Copy, Clone)]
 #[cfg(any(feature = "v0_2", feature = "v0_3"))]
 pub struct Svr {
     pub type_: SvrType,
@@ -1811,9 +1853,34 @@ pub struct Svr {
     pub dtd_index: u8,
     pub t7_t10_vtdb_index: u8,
 }
+
+#[cfg(any(feature = "v0_2", feature = "v0_3"))]
+impl From<ffi::cta::di_cta_svr> for Svr {
+    fn from(value: ffi::cta::di_cta_svr) -> Self {
+        Self {
+            type_: value.type_.into(),
+            vic: vic_code(value.vic),
+            dtd_index: value.dtd_index,
+            t7_t10_vtdb_index: value.t7_t10_vtdb_index,
+        }
+    }
+}
+
+/// Extract the HDMI VIC code from its ffi representation.
+///
+/// libdisplay-info 0.4 wraps HDMI VICs in a `di_hdmi_vic` struct, before that a
+/// plain `u8` was used.
+#[cfg(all(feature = "v0_3", not(libdisplay_info_v0_4)))]
+fn hdmi_vic_code(vic: u8) -> u8 {
+    vic
+}
+#[cfg(all(feature = "v0_3", libdisplay_info_v0_4))]
+fn hdmi_vic_code(vic: ffi::cta::di_hdmi_vic) -> u8 {
+    vic.code
+}
+
 /// A HDMI video format, not to be confused with a CTA-861 video format.
-#[derive(Debug, Copy, Clone, FFIFrom)]
-#[ffi(ffi::cta::di_cta_hdmi_video_format)]
+#[derive(Debug, Copy, Clone)]
 #[cfg(feature = "v0_3")]
 pub struct HdmiVideoFormat {
     pub vic: u8,
@@ -1829,14 +1896,36 @@ pub struct HdmiVideoFormat {
 }
 
 #[cfg(feature = "v0_3")]
+impl From<ffi::cta::di_cta_hdmi_video_format> for HdmiVideoFormat {
+    fn from(value: ffi::cta::di_cta_hdmi_video_format) -> Self {
+        Self {
+            vic: hdmi_vic_code(value.vic),
+            h_active: value.h_active,
+            v_active: value.v_active,
+            h_front: value.h_front,
+            v_front: value.v_front,
+            h_sync: value.h_sync,
+            v_sync: value.v_sync,
+            h_back: value.h_back,
+            v_back: value.v_back,
+            pixel_clock_hz: value.pixel_clock_hz,
+        }
+    }
+}
+
+#[cfg(feature = "v0_3")]
 impl HdmiVideoFormat {
     /// Get a HDMI video format from a HDMI VIC.
     ///
     /// Returns `None` if the HDMI VIC is unknown.
     pub fn from_vic(hdmi_vic: u8) -> Option<Self> {
-        HdmiVideoFormat::from_ptr(unsafe {
-            ffi::cta::di_cta_hdmi_video_format_from_hdmi_vic(hdmi_vic)
-        })
+        let video_format = unsafe { ffi::cta::di_cta_hdmi_video_format_from_hdmi_vic(hdmi_vic) };
+
+        if video_format.is_null() {
+            None
+        } else {
+            Some(HdmiVideoFormat::from(unsafe { *video_format }))
+        }
     }
 }
 
@@ -2019,7 +2108,9 @@ pub struct VendorHdmiBlock {
 impl VendorHdmiBlockRef {
     /// Get the vics from the hdmi block.
     pub fn vics(&self) -> &[u8] {
-        unsafe { std::slice::from_raw_parts((*self.0).vics, (*self.0).vics_len) }
+        // In 0.4 this is an array of `di_hdmi_vic`, a `#[repr(C)]` newtype
+        // around the `u8` code, so the representation is unchanged.
+        unsafe { std::slice::from_raw_parts((*self.0).vics.cast::<u8>(), (*self.0).vics_len) }
     }
 }
 

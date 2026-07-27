@@ -394,8 +394,10 @@ impl StandardTimingRef {
         if dmt.is_null() {
             None
         } else {
+            // `di_dmt_timing` is declared by both the `edid` and the `dmt`
+            // header, bindgen generates a distinct type for each of them.
             Some(crate::dmt::Timing::from(unsafe {
-                *(dmt as *const ffi::dmt::di_dmt_timing)
+                *dmt.cast::<ffi::dmt::di_dmt_timing>()
             }))
         }
     }
