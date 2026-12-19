@@ -3,14 +3,25 @@ macro_rules! auto_import {
         #[cfg_attr(docsrs, cfg(feature = "v0_1"))]
         #[cfg_attr(
             not(docsrs),
-            cfg(all(feature = "v0_1", not(feature = "v0_2"), not(feature = "v0_3")))
+            cfg(all(
+                feature = "v0_1",
+                not(feature = "v0_2"),
+                not(feature = "v0_3"),
+                not(feature = "v0_4")
+            ))
         )]
         pub use crate::v0_1::$mod_name::*;
         #[cfg_attr(docsrs, cfg(feature = "v0_2"))]
-        #[cfg_attr(not(docsrs), cfg(all(feature = "v0_2", not(feature = "v0_3"))))]
+        #[cfg_attr(
+            not(docsrs),
+            cfg(all(feature = "v0_2", not(feature = "v0_3"), not(feature = "v0_4")))
+        )]
         pub use crate::v0_2::$mod_name::*;
-        #[cfg(feature = "v0_3")]
+        #[cfg_attr(docsrs, cfg(feature = "v0_3"))]
+        #[cfg_attr(not(docsrs), cfg(all(feature = "v0_3", not(feature = "v0_4"))))]
         pub use crate::v0_3::$mod_name::*;
+        #[cfg(feature = "v0_4")]
+        pub use crate::v0_4::$mod_name::*;
     };
 }
 
@@ -25,9 +36,10 @@ macro_rules! auto_mod {
 pub mod cta {
     auto_import!(cta);
 
-    #[cfg(feature = "v0_3")]
+    #[cfg(any(feature = "v0_3", feature = "v0_4"))]
     pub use polyfills::*;
-    #[cfg(feature = "v0_3")]
+    #[cfg(any(feature = "v0_3", feature = "v0_4"))]
+    #[allow(clippy::missing_safety_doc)]
     mod polyfills {
         use super::*;
 
@@ -257,8 +269,19 @@ pub mod cta {
 auto_mod!(cvt);
 auto_mod!(displayid);
 pub mod displayid2 {
-    #[cfg(feature = "v0_3")]
+    #[cfg_attr(docsrs, cfg(feature = "v0_3"))]
+    #[cfg_attr(not(docsrs), cfg(all(feature = "v0_3", not(feature = "v0_4"))))]
     pub use crate::v0_3::displayid2::*;
+    #[cfg(feature = "v0_4")]
+    pub use crate::v0_4::displayid2::*;
+}
+pub mod cta_vic {
+    #[cfg(feature = "v0_4")]
+    pub use crate::v0_4::cta_vic::*;
+}
+pub mod hdmi_vic {
+    #[cfg(feature = "v0_4")]
+    pub use crate::v0_4::hdmi_vic::*;
 }
 auto_mod!(dmt);
 auto_mod!(edid);
