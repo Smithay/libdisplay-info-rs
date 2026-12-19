@@ -65,7 +65,135 @@ impl<'ext> CTA<'ext> {
     }
 }
 
+/// CTA Video Identification Code (VIC).
+#[cfg(not(feature = "v0_4"))]
+pub type CtaVic = u8;
+
+/// CTA Video Identification Code (VIC).
+#[cfg(feature = "v0_4")]
+#[derive(Debug, Copy, Clone, PartialEq, Eq, Hash, FFIFrom)]
+#[ffi(ffi::cta_vic::di_cta_vic)]
+#[repr(transparent)]
+pub struct CtaVic {
+    pub code: u8,
+}
+
+/// CTA Video Identification Code (VIC).
+pub type Vic = CtaVic;
+
+#[cfg(feature = "v0_4")]
+impl CtaVic {
+    pub const fn new(code: u8) -> Self {
+        Self { code }
+    }
+}
+
+#[cfg(feature = "v0_4")]
+impl From<u8> for CtaVic {
+    fn from(code: u8) -> Self {
+        Self { code }
+    }
+}
+
+#[cfg(feature = "v0_4")]
+impl From<CtaVic> for u8 {
+    fn from(vic: CtaVic) -> Self {
+        vic.code
+    }
+}
+
+#[cfg(feature = "v0_4")]
+impl From<u16> for CtaVic {
+    fn from(code: u16) -> Self {
+        Self { code: code as u8 }
+    }
+}
+
+#[cfg(feature = "v0_4")]
+impl From<i32> for CtaVic {
+    fn from(code: i32) -> Self {
+        Self { code: code as u8 }
+    }
+}
+
+#[cfg(feature = "v0_4")]
+impl From<ffi::cta::di_cta_vic> for CtaVic {
+    fn from(vic: ffi::cta::di_cta_vic) -> Self {
+        Self { code: vic.code }
+    }
+}
+
+#[cfg(feature = "v0_4")]
+impl From<ffi::displayid::di_cta_vic> for CtaVic {
+    fn from(vic: ffi::displayid::di_cta_vic) -> Self {
+        Self { code: vic.code }
+    }
+}
+
+/// HDMI Video Identification Code (VIC).
+#[cfg(not(feature = "v0_4"))]
+pub type HdmiVic = u8;
+
+/// HDMI Video Identification Code (VIC).
+#[cfg(feature = "v0_4")]
+#[derive(Debug, Copy, Clone, PartialEq, Eq, Hash, FFIFrom)]
+#[ffi(ffi::hdmi_vic::di_hdmi_vic)]
+#[repr(transparent)]
+pub struct HdmiVic {
+    pub code: u8,
+}
+
+#[cfg(feature = "v0_4")]
+impl HdmiVic {
+    pub const fn new(code: u8) -> Self {
+        Self { code }
+    }
+}
+
+#[cfg(feature = "v0_4")]
+impl From<u8> for HdmiVic {
+    fn from(code: u8) -> Self {
+        Self { code }
+    }
+}
+
+#[cfg(feature = "v0_4")]
+impl From<HdmiVic> for u8 {
+    fn from(vic: HdmiVic) -> Self {
+        vic.code
+    }
+}
+
+#[cfg(feature = "v0_4")]
+impl From<u16> for HdmiVic {
+    fn from(code: u16) -> Self {
+        Self { code: code as u8 }
+    }
+}
+
+#[cfg(feature = "v0_4")]
+impl From<i32> for HdmiVic {
+    fn from(code: i32) -> Self {
+        Self { code: code as u8 }
+    }
+}
+
+#[cfg(feature = "v0_4")]
+impl From<ffi::cta::di_hdmi_vic> for HdmiVic {
+    fn from(vic: ffi::cta::di_hdmi_vic) -> Self {
+        Self { code: vic.code }
+    }
+}
+
+#[cfg(feature = "v0_4")]
+impl From<ffi::displayid::di_hdmi_vic> for HdmiVic {
+    fn from(vic: ffi::displayid::di_hdmi_vic) -> Self {
+        Self { code: vic.code }
+    }
+}
+
 /// CTA video format picture aspect ratio.
+#[cfg(not(feature = "v0_4"))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, FFIFrom)]
 #[ffi(ffi::cta::di_cta_video_format_picture_aspect_ratio)]
 #[repr(u32)]
@@ -76,7 +204,20 @@ pub enum VideoFormatPictureAspectRatio {
     _256_135 = ffi::cta::di_cta_video_format_picture_aspect_ratio_DI_CTA_VIDEO_FORMAT_PICTURE_ASPECT_RATIO_256_135,
 }
 
+/// CTA video format picture aspect ratio.
+#[cfg(feature = "v0_4")]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, FFIFrom)]
+#[ffi(ffi::cta_vic::di_cta_vic_video_format_picture_aspect_ratio)]
+#[repr(u32)]
+pub enum VideoFormatPictureAspectRatio {
+    _4_3 = ffi::cta_vic::di_cta_vic_video_format_picture_aspect_ratio_DI_CTA_VIC_VIDEO_FORMAT_PICTURE_ASPECT_RATIO_4_3,
+    _16_9 = ffi::cta_vic::di_cta_vic_video_format_picture_aspect_ratio_DI_CTA_VIC_VIDEO_FORMAT_PICTURE_ASPECT_RATIO_16_9,
+    _64_27 = ffi::cta_vic::di_cta_vic_video_format_picture_aspect_ratio_DI_CTA_VIC_VIDEO_FORMAT_PICTURE_ASPECT_RATIO_64_27,
+    _256_135 = ffi::cta_vic::di_cta_vic_video_format_picture_aspect_ratio_DI_CTA_VIC_VIDEO_FORMAT_PICTURE_ASPECT_RATIO_256_135,
+}
+
 /// CTA video format sync pulse polarity.
+#[cfg(not(feature = "v0_4"))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, FFIFrom)]
 #[ffi(ffi::cta::di_cta_video_format_sync_polarity)]
 #[repr(u32)]
@@ -85,11 +226,24 @@ pub enum VideoFormatSyncPolarity {
     Positive = ffi::cta::di_cta_video_format_sync_polarity_DI_CTA_VIDEO_FORMAT_SYNC_POSITIVE,
 }
 
+/// CTA video format sync pulse polarity.
+#[cfg(feature = "v0_4")]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, FFIFrom)]
+#[ffi(ffi::cta_vic::di_cta_vic_video_format_sync_polarity)]
+#[repr(u32)]
+pub enum VideoFormatSyncPolarity {
+    Negative =
+        ffi::cta_vic::di_cta_vic_video_format_sync_polarity_DI_CTA_VIC_VIDEO_FORMAT_SYNC_NEGATIVE,
+    Positive =
+        ffi::cta_vic::di_cta_vic_video_format_sync_polarity_DI_CTA_VIC_VIDEO_FORMAT_SYNC_POSITIVE,
+}
+
 /// A CTA-861 video format, defined in section 4.
+#[cfg(not(feature = "v0_4"))]
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_video_format)]
 pub struct VideoFormat {
-    pub vic: u8,
+    pub vic: CtaVic,
     pub h_active: i32,
     pub v_active: i32,
     pub h_front: i32,
@@ -105,6 +259,28 @@ pub struct VideoFormat {
     pub picture_aspect_ratio: VideoFormatPictureAspectRatio,
 }
 
+/// A CTA-861 video format, defined in section 4.
+#[cfg(feature = "v0_4")]
+#[derive(Debug, Copy, Clone, FFIFrom)]
+#[ffi(ffi::cta_vic::di_cta_vic_video_format)]
+pub struct VideoFormat {
+    pub vic: CtaVic,
+    pub h_active: i32,
+    pub v_active: i32,
+    pub h_front: i32,
+    pub v_front: i32,
+    pub h_sync: i32,
+    pub v_sync: i32,
+    pub h_back: i32,
+    pub v_back: i32,
+    pub h_sync_polarity: VideoFormatSyncPolarity,
+    pub v_sync_polarity: VideoFormatSyncPolarity,
+    pub pixel_clock_hz: i64,
+    pub interlaced: bool,
+    pub picture_aspect_ratio: VideoFormatPictureAspectRatio,
+}
+
+#[cfg(not(feature = "v0_4"))]
 impl VideoFormat {
     /// Get a CTA-861 video format from a VIC.
     ///
@@ -117,6 +293,53 @@ impl VideoFormat {
         } else {
             Some(VideoFormat::from(unsafe { *video_format }))
         }
+    }
+}
+
+#[cfg(feature = "v0_4")]
+impl VideoFormat {
+    /// Get a CTA-861 video format from a VIC.
+    ///
+    /// Returns `None` if the VIC is unknown.
+    pub fn from_vic(vic: impl Into<CtaVic>) -> Option<VideoFormat> {
+        let vic = vic.into();
+        let video_format = unsafe {
+            ffi::cta_vic::di_cta_vic_video_format_from_vic(ffi::cta_vic::di_cta_vic {
+                code: vic.code,
+            })
+        };
+
+        if video_format.is_null() {
+            None
+        } else {
+            Some(VideoFormat::from(unsafe { *video_format }))
+        }
+    }
+
+    /// Get a CTA VIC from a CTA-861 video format.
+    ///
+    /// Returns code 0 if the video format is unknown.
+    pub fn to_vic(&self) -> CtaVic {
+        let format = ffi::cta_vic::di_cta_vic_video_format {
+            vic: ffi::cta_vic::di_cta_vic {
+                code: self.vic.code,
+            },
+            h_active: self.h_active,
+            v_active: self.v_active,
+            h_front: self.h_front,
+            v_front: self.v_front,
+            h_sync: self.h_sync,
+            v_sync: self.v_sync,
+            h_back: self.h_back,
+            v_back: self.v_back,
+            h_sync_polarity: self.h_sync_polarity as u32,
+            v_sync_polarity: self.v_sync_polarity as u32,
+            pixel_clock_hz: self.pixel_clock_hz,
+            interlaced: self.interlaced,
+            picture_aspect_ratio: self.picture_aspect_ratio as u32,
+        };
+
+        CtaVic::from(unsafe { ffi::cta_vic::di_cta_vic_video_format_to_vic(&format) })
     }
 }
 
@@ -134,9 +357,12 @@ pub struct Flags {
 }
 
 #[cfg_attr(docsrs, cfg(feature = "v0_2"))]
-#[cfg_attr(not(docsrs), cfg(all(feature = "v0_2", not(feature = "v0_3"))))]
 #[cfg_attr(
-    feature = "v0_3",
+    not(docsrs),
+    cfg(all(feature = "v0_2", not(any(feature = "v0_3", feature = "v0_4"))))
+)]
+#[cfg_attr(
+    any(feature = "v0_3", feature = "v0_4"),
     deprecated(since = "0.3.0", note = "use `VIITimingBlock` instead")
 )]
 pub type TypeIIIVIITiming = crate::displayid::TypeIIIVIITiming;
@@ -155,7 +381,7 @@ impl DataBlockRef {
     ///
     /// Returns `None` if the data block tag is not DI_CTA_DATA_BLOCK_AUDIO.
     #[cfg_attr(
-        feature = "v0_3",
+        any(feature = "v0_3", feature = "v0_4"),
         deprecated(since = "0.3.0", note = "use `DataBlockRef::audio()` instead")
     )]
     pub fn sads(&self) -> impl Iterator<Item = Sad> {
@@ -165,7 +391,7 @@ impl DataBlockRef {
     /// Get the audio from a CTA data block.
     ///
     /// Returns `None` if the data block tag is not DI_CTA_DATA_BLOCK_AUDIO.
-    #[cfg(feature = "v0_3")]
+    #[cfg(any(feature = "v0_3", feature = "v0_4"))]
     pub fn audio(&self) -> Option<AudioBlockRef> {
         AudioBlockRef::from_ptr(unsafe { ffi::cta::di_cta_data_block_get_audio(self.0) })
     }
@@ -191,13 +417,13 @@ impl DataBlockRef {
     /// Returns `None` if the data block tag is not
     /// DI_CTA_DATA_BLOCK_VESA_DISPLAY_DEVICE.
     #[cfg_attr(
-        feature = "v0_3",
+        any(feature = "v0_3", feature = "v0_4"),
         deprecated(
             since = "0.3.0",
             note = "use `DataBlockRef::vesa_display_device()` instead"
         )
     )]
-    #[cfg_attr(not(docsrs), cfg(not(feature = "v0_3")))]
+    #[cfg_attr(not(docsrs), cfg(not(any(feature = "v0_3", feature = "v0_4"))))]
     pub fn vesa_dddb(&self) -> Option<VesaDddb> {
         VesaDddb::from_ptr(unsafe { ffi::cta::di_cta_data_block_get_vesa_dddb(self.0) })
     }
@@ -205,7 +431,7 @@ impl DataBlockRef {
     /// Get the VESA Display Device Data Block (DDDB) from a CTA data block.
     ///
     /// Returns `None` if the data block tag is not DI_CTA_DATA_BLOCK_VESA_DISPLAY_DEVICE.
-    #[cfg(feature = "v0_3")]
+    #[cfg(any(feature = "v0_3", feature = "v0_4"))]
     pub fn vesa_display_device(&self) -> Option<VesaDisplayDeviceBlock> {
         VesaDisplayDeviceBlock::from_ptr(unsafe {
             ffi::cta::di_cta_data_block_get_vesa_display_device(self.0)
@@ -241,7 +467,7 @@ impl DataBlockRef {
     ///
     /// Returns `None` if the data block tag is not DI_CTA_DATA_BLOCK_VIDEO.
     #[cfg_attr(
-        feature = "v0_3",
+        any(feature = "v0_3", feature = "v0_4"),
         deprecated(since = "0.3.0", note = "use `DataBlockRef::video()` instead")
     )]
     pub fn svds(&self) -> impl Iterator<Item = Svd> {
@@ -251,7 +477,7 @@ impl DataBlockRef {
     /// Get the video from a CTA data block.
     ///
     /// Returns `None` if the data block tag is not DI_CTA_DATA_BLOCK_VIDEO.
-    #[cfg(feature = "v0_3")]
+    #[cfg(any(feature = "v0_3", feature = "v0_4"))]
     pub fn video(&self) -> Option<VideoBlockRef> {
         VideoBlockRef::from_ptr(unsafe { ffi::cta::di_cta_data_block_get_video(self.0) })
     }
@@ -261,7 +487,7 @@ impl DataBlockRef {
     ///
     /// Returns `None` if the data block tag is not DI_CTA_DATA_BLOCK_YCBCR420.
     #[cfg_attr(
-        feature = "v0_3",
+        any(feature = "v0_3", feature = "v0_4"),
         deprecated(since = "0.3.0", note = "use `DataBlockRef::ycbcr420_video()` instead")
     )]
     pub fn ycbcr420_svds(&self) -> impl Iterator<Item = Svd> {
@@ -271,7 +497,7 @@ impl DataBlockRef {
     /// Get the YCbCr video from a CTA data block.
     ///
     /// Returns `None` if the data block tag is not DI_CTA_DATA_BLOCK_YCBCR420.
-    #[cfg(feature = "v0_3")]
+    #[cfg(any(feature = "v0_3", feature = "v0_4"))]
     pub fn ycbcr420_video(&self) -> Option<Ycbcr420VideoBlockRef> {
         Ycbcr420VideoBlockRef::from_ptr(unsafe {
             ffi::cta::di_cta_data_block_get_ycbcr420_video(self.0)
@@ -286,7 +512,7 @@ impl DataBlockRef {
     /// Upstream is not aware of any EDID blob containing a Display Transfer
     /// Characteristic data block.
     /// If such a blob is found, please share it with upstream!
-    #[cfg_attr(not(docsrs), cfg(not(feature = "v0_3")))]
+    #[cfg_attr(not(docsrs), cfg(not(any(feature = "v0_3", feature = "v0_4"))))]
     pub fn vesa_transfer_characteristics(&self) -> Option<VesaTransferCharacteristics> {
         VesaTransferCharacteristics::from_ptr(unsafe {
             ffi::cta::di_cta_data_block_get_vesa_transfer_characteristics(self.0)
@@ -301,7 +527,7 @@ impl DataBlockRef {
     /// Upstream is not aware of any EDID blob containing a Display Transfer
     /// Characteristic data block.
     /// If such a blob is found, please share it with upstream!
-    #[cfg_attr(not(docsrs), cfg(feature = "v0_3"))]
+    #[cfg_attr(not(docsrs), cfg(any(feature = "v0_3", feature = "v0_4")))]
     #[cfg_attr(docsrs, cfg(not(feature = "v0_2")))]
     pub fn vesa_transfer_characteristics(&self) -> Option<VesaTransferCharacteristicsBlock> {
         VesaTransferCharacteristicsBlock::from_ptr(unsafe {
@@ -312,7 +538,7 @@ impl DataBlockRef {
     /// Get the YCbCr 4:2:0 Capability Map from a CTA data block.
     ///
     /// Returns `None` if the data block tag is not DI_CTA_DATA_BLOCK_YCBCR420_CAP_MAP.
-    #[cfg_attr(not(docsrs), cfg(not(feature = "v0_3")))]
+    #[cfg_attr(not(docsrs), cfg(not(any(feature = "v0_3", feature = "v0_4"))))]
     pub fn ycbcr420_cap_map(&self) -> Option<Ycbcr420CapMapRef> {
         Ycbcr420CapMapRef::from_ptr(unsafe {
             ffi::cta::di_cta_data_block_get_ycbcr420_cap_map(self.0)
@@ -322,7 +548,7 @@ impl DataBlockRef {
     /// Get the YCbCr 4:2:0 Capability Map from a CTA data block.
     ///
     /// Returns `None` if the data block tag is not DI_CTA_DATA_BLOCK_YCBCR420_CAP_MAP.
-    #[cfg_attr(not(docsrs), cfg(feature = "v0_3"))]
+    #[cfg_attr(not(docsrs), cfg(any(feature = "v0_3", feature = "v0_4")))]
     #[cfg_attr(docsrs, cfg(not(feature = "v0_2")))]
     pub fn ycbcr420_cap_map(&self) -> Option<Ycbcr420CapMapBlockRef> {
         Ycbcr420CapMapBlockRef::from_ptr(unsafe {
@@ -340,7 +566,7 @@ impl DataBlockRef {
     /// Get the HDMI Audio information from a CTA data block.
     ///
     /// Returns `None` if the data block tag is not DI_CTA_DATA_BLOCK_HDMI_AUDIO.
-    #[cfg(any(feature = "v0_2", feature = "v0_3"))]
+    #[cfg(any(feature = "v0_2", feature = "v0_3", feature = "v0_4"))]
     pub fn hdmi_audio(&self) -> Option<HdmiAudioBlockRef> {
         HdmiAudioBlockRef::from_ptr(unsafe { ffi::cta::di_cta_data_block_get_hdmi_audio(self.0) })
     }
@@ -348,8 +574,11 @@ impl DataBlockRef {
     /// Get the Room Configuration from a CTA data block.
     ///
     /// Returns `None` if the data block tag is not DI_CTA_DATA_BLOCK_ROOM_CONFIG.
-    #[cfg_attr(not(docsrs), cfg(all(feature = "v0_2", not(feature = "v0_3"))))]
-    #[cfg_attr(docsrs, cfg(any(feature = "v0_2", feature = "v0_3")))]
+    #[cfg_attr(
+        not(docsrs),
+        cfg(all(feature = "v0_2", not(any(feature = "v0_3", feature = "v0_4"))))
+    )]
+    #[cfg_attr(docsrs, cfg(any(feature = "v0_2", feature = "v0_3", feature = "v0_4")))]
     pub fn room_configuration(&self) -> Option<RoomConfiguration> {
         RoomConfiguration::from_ptr(unsafe {
             ffi::cta::di_cta_data_block_get_room_configuration(self.0)
@@ -359,7 +588,7 @@ impl DataBlockRef {
     /// Get the Room Configuration from a CTA data block.
     ///
     /// Returns `None` if the data block tag is not DI_CTA_DATA_BLOCK_ROOM_CONFIG.
-    #[cfg_attr(not(docsrs), cfg(feature = "v0_3"))]
+    #[cfg_attr(not(docsrs), cfg(any(feature = "v0_3", feature = "v0_4")))]
     #[cfg_attr(docsrs, cfg(not(feature = "v0_2")))]
     pub fn room_configuration(&self) -> Option<RoomConfigurationBlock> {
         RoomConfigurationBlock::from_ptr(unsafe {
@@ -370,8 +599,11 @@ impl DataBlockRef {
     /// Get an array of Speaker Locations.
     ///
     /// Returns `None` if the data block tag is not DI_CTA_DATA_BLOCK_SPEAKER_LOCATION.
-    #[cfg_attr(not(docsrs), cfg(all(feature = "v0_2", not(feature = "v0_3"))))]
-    #[cfg_attr(docsrs, cfg(any(feature = "v0_2", feature = "v0_3")))]
+    #[cfg_attr(
+        not(docsrs),
+        cfg(all(feature = "v0_2", not(any(feature = "v0_3", feature = "v0_4"))))
+    )]
+    #[cfg_attr(docsrs, cfg(any(feature = "v0_2", feature = "v0_3", feature = "v0_4")))]
     pub fn speaker_locations(&self) -> impl Iterator<Item = SpeakerLocations> {
         // SAFETY: This is somewhat unfortunate, both v0.2 and v0.3 have this function,
         // but v0.3 changed the return type.
@@ -387,7 +619,7 @@ impl DataBlockRef {
     /// Get the Speaker Locations from a CTA data block.
     ///
     /// Returns `None` if the data block tag is not DI_CTA_DATA_BLOCK_SPEAKER_LOCATION.
-    #[cfg_attr(not(docsrs), cfg(feature = "v0_3"))]
+    #[cfg_attr(not(docsrs), cfg(any(feature = "v0_3", feature = "v0_4")))]
     #[cfg_attr(docsrs, cfg(not(feature = "v0_2")))]
     pub fn speaker_locations(&self) -> Option<SpeakerLocationBlockRef> {
         SpeakerLocationBlockRef::from_ptr(unsafe {
@@ -399,8 +631,11 @@ impl DataBlockRef {
     ///
     /// Returns `None` if the data block tag is not
     /// DI_CTA_DATA_BLOCK_DISPLAYID_VIDEO_TIMING_VII.
-    #[cfg_attr(docsrs, cfg(any(feature = "v0_2", feature = "v0_3")))]
-    #[cfg_attr(not(docsrs), cfg(all(feature = "v0_2", not(feature = "v0_3"))))]
+    #[cfg_attr(docsrs, cfg(any(feature = "v0_2", feature = "v0_3", feature = "v0_4")))]
+    #[cfg_attr(
+        not(docsrs),
+        cfg(all(feature = "v0_2", not(any(feature = "v0_3", feature = "v0_4"))))
+    )]
     pub fn did_type_vii_timing(&self) -> Option<TypeIIIVIITiming> {
         TypeIIIVIITiming::from_ptr(unsafe {
             ffi::cta::di_cta_data_block_get_did_type_vii_timing(self.0)
@@ -412,12 +647,11 @@ impl DataBlockRef {
     ///
     /// Returns `None` if the data block tag is not
     /// DI_CTA_DATA_BLOCK_DISPLAYID_VIDEO_TIMING_VII.
-    #[cfg_attr(not(docsrs), cfg(feature = "v0_3"))]
+    #[cfg_attr(not(docsrs), cfg(any(feature = "v0_3", feature = "v0_4")))]
     #[cfg_attr(docsrs, cfg(not(feature = "v0_2")))]
     pub fn did_type_vii_timing(&self) -> Option<VIITimingBlock> {
         VIITimingBlock::from_ptr(unsafe {
             ffi::cta::di_cta_data_block_get_did_type_vii_timing(self.0)
-                as *const ffi::cta::di_cta_type_vii_timing_block
         })
     }
 
@@ -427,9 +661,9 @@ impl DataBlockRef {
     ///
     /// Returns `None` if the data block tag is not
     /// DI_CTA_DATA_BLOCK_VIDEO_FORMAT_PREF.
-    #[cfg(any(feature = "v0_2", feature = "v0_3"))]
+    #[cfg(any(feature = "v0_2", feature = "v0_3", feature = "v0_4"))]
     #[cfg_attr(
-        feature = "v0_3",
+        any(feature = "v0_3", feature = "v0_4"),
         deprecated(
             since = "0.3.0",
             note = "use `DataBlockRef::video_format_pref()` instead"
@@ -443,7 +677,7 @@ impl DataBlockRef {
     ///
     /// Returns `None` if the data block tag is not
     /// DI_CTA_DATA_BLOCK_VIDEO_FORMAT_PREF.
-    #[cfg(feature = "v0_3")]
+    #[cfg(any(feature = "v0_3", feature = "v0_4"))]
     pub fn video_format_pref(&self) -> Option<VideoFormatPrefBlockRef> {
         VideoFormatPrefBlockRef::from_ptr(unsafe {
             ffi::cta::di_cta_data_block_get_video_format_pref(self.0)
@@ -453,7 +687,7 @@ impl DataBlockRef {
     /// Get the HDR10+ information from a CTA data block.
     ///
     /// Returns `None` if the data block tag is not DI_CTA_DATA_BLOCK_HDR10PLUS.
-    #[cfg(feature = "v0_3")]
+    #[cfg(any(feature = "v0_3", feature = "v0_4"))]
     pub fn hdr10plus(&self) -> Option<HDR10PlusBlock> {
         HDR10PlusBlock::from_ptr(unsafe { ffi::cta::di_cta_data_block_get_hdr10plus(self.0) })
     }
@@ -461,7 +695,7 @@ impl DataBlockRef {
     /// Get the Dolby Vision information from a CTA data block.
     ///
     /// Returns `None` if the data block tag is not DI_CTA_DATA_BLOCK_DOLBY_VIDEO.
-    #[cfg(feature = "v0_3")]
+    #[cfg(any(feature = "v0_3", feature = "v0_4"))]
     pub fn dolby_video(&self) -> Option<DolbyVideoBlock> {
         DolbyVideoBlock::from_ptr(unsafe { ffi::cta::di_cta_data_block_get_dolby_video(self.0) })
     }
@@ -471,7 +705,7 @@ impl DataBlockRef {
     /// Note, the HDMI and HDMI Forum vendor-specific data blocks are different.
     ///
     /// Returns `None` if the data block tag is not\n DI_CTA_DATA_BLOCK_VENDOR_HDMI.
-    #[cfg(feature = "v0_3")]
+    #[cfg(any(feature = "v0_3", feature = "v0_4"))]
     pub fn vendor_hdmi(&self) -> Option<VendorHdmiBlockRef> {
         VendorHdmiBlockRef::from_ptr(unsafe { ffi::cta::di_cta_data_block_get_vendor_hdmi(self.0) })
     }
@@ -481,7 +715,7 @@ impl DataBlockRef {
     /// Note, the HDMI and HDMI Forum vendor-specific data blocks are different.
     ///
     /// Returns `None` if the data block tag is not\n DI_CTA_DATA_BLOCK_VENDOR_HDMI_FORUM.
-    #[cfg(feature = "v0_3")]
+    #[cfg(any(feature = "v0_3", feature = "v0_4"))]
     pub fn vendor_hdmi_forum(&self) -> Option<VendorHdmiForumBlock> {
         VendorHdmiForumBlock::from_ptr(unsafe {
             ffi::cta::di_cta_data_block_get_vendor_hdmi_forum(self.0)
@@ -492,7 +726,7 @@ impl DataBlockRef {
     ///
     /// Returns `None` if the data block tag is not
     /// DI_CTA_DATA_BLOCK_HDMI_SINK_CAP.
-    #[cfg(feature = "v0_3")]
+    #[cfg(any(feature = "v0_3", feature = "v0_4"))]
     pub fn hdmi_sink_cap(&self) -> Option<HdmiForumSinkCap> {
         HdmiForumSinkCap::from_ptr(unsafe { ffi::cta::di_cta_data_block_get_hdmi_sink_cap(self.0) })
     }
@@ -533,13 +767,13 @@ pub enum DataBlockTag {
         ffi::cta::di_cta_data_block_tag_DI_CTA_DATA_BLOCK_DISPLAYID_VIDEO_TIMING_X,
     HdmiEdidExtOverride = ffi::cta::di_cta_data_block_tag_DI_CTA_DATA_BLOCK_HDMI_EDID_EXT_OVERRIDE,
     HdmiSinkCap = ffi::cta::di_cta_data_block_tag_DI_CTA_DATA_BLOCK_HDMI_SINK_CAP,
-    #[cfg(feature = "v0_3")]
+    #[cfg(any(feature = "v0_3", feature = "v0_4"))]
     VendorHdmi = ffi::cta::di_cta_data_block_tag_DI_CTA_DATA_BLOCK_VENDOR_HDMI,
-    #[cfg(feature = "v0_3")]
+    #[cfg(any(feature = "v0_3", feature = "v0_4"))]
     DolbyVideo = ffi::cta::di_cta_data_block_tag_DI_CTA_DATA_BLOCK_DOLBY_VIDEO,
-    #[cfg(feature = "v0_3")]
+    #[cfg(any(feature = "v0_3", feature = "v0_4"))]
     HDR10Plus = ffi::cta::di_cta_data_block_tag_DI_CTA_DATA_BLOCK_HDR10PLUS,
-    #[cfg(feature = "v0_3")]
+    #[cfg(any(feature = "v0_3", feature = "v0_4"))]
     VendorHdmiForum = ffi::cta::di_cta_data_block_tag_DI_CTA_DATA_BLOCK_VENDOR_HDMI_FORUM,
 }
 
@@ -699,10 +933,10 @@ pub struct Sad {
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_audio_block)]
 #[wrap]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub struct AudioBlock {}
 
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 impl AudioBlockRef {
     /// Get an array of short audio descriptors.
     pub fn sads(&self) -> impl Iterator<Item = Sad> {
@@ -775,10 +1009,10 @@ pub struct VideoCapBlock {
 #[repr(u32)]
 #[allow(non_camel_case_types)]
 #[cfg_attr(
-    feature = "v0_3",
+    any(feature = "v0_3", feature = "v0_4"),
     deprecated(since = "0.3.0", note = "use `VesaDisplayDeviceInterfaceType` instead")
 )]
-#[cfg_attr(not(docsrs), cfg(not(feature = "v0_3")))]
+#[cfg_attr(not(docsrs), cfg(not(any(feature = "v0_3", feature = "v0_4"))))]
 pub enum VesaDddbInterfaceType {
     VGA = ffi::cta::di_cta_vesa_dddb_interface_type_DI_CTA_VESA_DDDB_INTERFACE_VGA,
     NAVI_V = ffi::cta::di_cta_vesa_dddb_interface_type_DI_CTA_VESA_DDDB_INTERFACE_NAVI_V,
@@ -806,7 +1040,7 @@ pub enum VesaDddbInterfaceType {
 #[ffi(ffi::cta::di_cta_vesa_display_device_interface_type)]
 #[repr(u32)]
 #[allow(non_camel_case_types)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub enum VesaDisplayDeviceInterfaceType {
     VGA = ffi::cta::di_cta_vesa_display_device_interface_type_DI_CTA_VESA_DISPLAY_DEVICE_INTERFACE_VGA,
     NAVI_V = ffi::cta::di_cta_vesa_display_device_interface_type_DI_CTA_VESA_DISPLAY_DEVICE_INTERFACE_NAVI_V,
@@ -829,13 +1063,13 @@ pub enum VesaDisplayDeviceInterfaceType {
 #[ffi(ffi::cta::di_cta_vesa_dddb_content_protection)]
 #[repr(u32)]
 #[cfg_attr(
-    feature = "v0_3",
+    any(feature = "v0_3", feature = "v0_4"),
     deprecated(
         since = "0.3.0",
         note = "use `VesaDisplayDeviceContentProtection` instead"
     )
 )]
-#[cfg_attr(not(docsrs), cfg(not(feature = "v0_3")))]
+#[cfg_attr(not(docsrs), cfg(not(any(feature = "v0_3", feature = "v0_4"))))]
 pub enum VesaDddbContentProtection {
     None = ffi::cta::di_cta_vesa_dddb_content_protection_DI_CTA_VESA_DDDB_CONTENT_PROTECTION_NONE,
     HDCP = ffi::cta::di_cta_vesa_dddb_content_protection_DI_CTA_VESA_DDDB_CONTENT_PROTECTION_HDCP,
@@ -846,7 +1080,7 @@ pub enum VesaDddbContentProtection {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, FFIFrom)]
 #[ffi(ffi::cta::di_cta_vesa_display_device_content_protection)]
 #[repr(u32)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub enum VesaDisplayDeviceContentProtection {
     None = ffi::cta::di_cta_vesa_display_device_content_protection_DI_CTA_VESA_DISPLAY_DEVICE_CONTENT_PROTECTION_NONE,
     HDCP = ffi::cta::di_cta_vesa_display_device_content_protection_DI_CTA_VESA_DISPLAY_DEVICE_CONTENT_PROTECTION_HDCP,
@@ -858,13 +1092,13 @@ pub enum VesaDisplayDeviceContentProtection {
 #[ffi(ffi::cta::di_cta_vesa_dddb_default_orientation)]
 #[repr(u32)]
 #[cfg_attr(
-    feature = "v0_3",
+    any(feature = "v0_3", feature = "v0_4"),
     deprecated(
         since = "0.3.0",
         note = "use `VesaDisplayDeviceDefaultOrientation` instead"
     )
 )]
-#[cfg_attr(not(docsrs), cfg(not(feature = "v0_3")))]
+#[cfg_attr(not(docsrs), cfg(not(any(feature = "v0_3", feature = "v0_4"))))]
 pub enum VesaDddbDefaultOrientation {
     Landscape = ffi::cta::di_cta_vesa_dddb_default_orientation_DI_CTA_VESA_DDDB_DEFAULT_ORIENTATION_LANDSCAPE,
     Portrait =
@@ -877,7 +1111,7 @@ pub enum VesaDddbDefaultOrientation {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, FFIFrom)]
 #[ffi(ffi::cta::di_cta_vesa_display_device_default_orientation)]
 #[repr(u32)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub enum VesaDisplayDeviceDefaultOrientation {
     Landscape = ffi::cta::di_cta_vesa_display_device_default_orientation_DI_CTA_VESA_DISPLAY_DEVICE_DEFAULT_ORIENTATION_LANDSCAPE,
     Portrait = ffi::cta::di_cta_vesa_display_device_default_orientation_DI_CTA_VESA_DISPLAY_DEVICE_DEFAULT_ORIENTATION_PORTAIT,
@@ -890,10 +1124,10 @@ pub enum VesaDisplayDeviceDefaultOrientation {
 #[repr(u32)]
 #[allow(non_camel_case_types)]
 #[cfg_attr(
-    feature = "v0_3",
+    any(feature = "v0_3", feature = "v0_4"),
     deprecated(since = "0.3.0", note = "use `VesaDisplayDeviceRotationCap` instead")
 )]
-#[cfg_attr(not(docsrs), cfg(not(feature = "v0_3")))]
+#[cfg_attr(not(docsrs), cfg(not(any(feature = "v0_3", feature = "v0_4"))))]
 pub enum VesaDddbRotationCap {
     None = ffi::cta::di_cta_vesa_dddb_rotation_cap_DI_CTA_VESA_DDDB_ROTATION_CAP_NONE,
     _90DEG_CLOCKWISE =
@@ -907,7 +1141,7 @@ pub enum VesaDddbRotationCap {
 #[ffi(ffi::cta::di_cta_vesa_display_device_rotation_cap)]
 #[repr(u32)]
 #[allow(non_camel_case_types)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub enum VesaDisplayDeviceRotationCap {
     None = ffi::cta::di_cta_vesa_display_device_rotation_cap_DI_CTA_VESA_DISPLAY_DEVICE_ROTATION_CAP_NONE,
     _90DEG_CLOCKWISE = ffi::cta::di_cta_vesa_display_device_rotation_cap_DI_CTA_VESA_DISPLAY_DEVICE_ROTATION_CAP_90DEG_CLOCKWISE,
@@ -919,10 +1153,10 @@ pub enum VesaDisplayDeviceRotationCap {
 #[ffi(ffi::cta::di_cta_vesa_dddb_zero_pixel_location)]
 #[repr(u32)]
 #[cfg_attr(
-    feature = "v0_3",
+    any(feature = "v0_3", feature = "v0_4"),
     deprecated(since = "0.3.0", note = "use `VesaDddbZeroPixelLocation` instead")
 )]
-#[cfg_attr(not(docsrs), cfg(not(feature = "v0_3")))]
+#[cfg_attr(not(docsrs), cfg(not(any(feature = "v0_3", feature = "v0_4"))))]
 pub enum VesaDddbZeroPixelLocation {
     UpperLeft =
         ffi::cta::di_cta_vesa_dddb_zero_pixel_location_DI_CTA_VESA_DDDB_ZERO_PIXEL_UPPER_LEFT,
@@ -937,7 +1171,7 @@ pub enum VesaDddbZeroPixelLocation {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, FFIFrom)]
 #[ffi(ffi::cta::di_cta_vesa_display_device_zero_pixel_location)]
 #[repr(u32)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub enum VesaDisplayDeviceZeroPixelLocation {
     UpperLeft = ffi::cta::di_cta_vesa_display_device_zero_pixel_location_DI_CTA_VESA_DISPLAY_DEVICE_ZERO_PIXEL_UPPER_LEFT,
     UpperRight = ffi::cta::di_cta_vesa_display_device_zero_pixel_location_DI_CTA_VESA_DISPLAY_DEVICE_ZERO_PIXEL_UPPER_RIGHT,
@@ -949,10 +1183,10 @@ pub enum VesaDisplayDeviceZeroPixelLocation {
 #[ffi(ffi::cta::di_cta_vesa_dddb_scan_direction)]
 #[repr(u32)]
 #[cfg_attr(
-    feature = "v0_3",
+    any(feature = "v0_3", feature = "v0_4"),
     deprecated(since = "0.3.0", note = "use `VesaDddbScanDirection` instead")
 )]
-#[cfg_attr(not(docsrs), cfg(not(feature = "v0_3")))]
+#[cfg_attr(not(docsrs), cfg(not(any(feature = "v0_3", feature = "v0_4"))))]
 pub enum VesaDddbScanDirection {
     Undefined = ffi::cta::di_cta_vesa_dddb_scan_direction_DI_CTA_VESA_DDDB_SCAN_DIRECTION_UNDEFINED,
     FastLongSlowShort = ffi::cta::di_cta_vesa_dddb_scan_direction_DI_CTA_VESA_DDDB_SCAN_DIRECTION_FAST_LONG_SLOW_SHORT,
@@ -962,7 +1196,7 @@ pub enum VesaDddbScanDirection {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, FFIFrom)]
 #[ffi(ffi::cta::di_cta_vesa_display_device_scan_direction)]
 #[repr(u32)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub enum VesaDisplayDeviceScanDirection {
     Undefined = ffi::cta::di_cta_vesa_display_device_scan_direction_DI_CTA_VESA_DISPLAY_DEVICE_SCAN_DIRECTION_UNDEFINED,
     FastLongSlowShort = ffi::cta::di_cta_vesa_display_device_scan_direction_DI_CTA_VESA_DISPLAY_DEVICE_SCAN_DIRECTION_FAST_LONG_SLOW_SHORT,
@@ -978,13 +1212,13 @@ pub enum VesaDisplayDeviceScanDirection {
 #[repr(u32)]
 #[allow(non_camel_case_types)]
 #[cfg_attr(
-    feature = "v0_3",
+    any(feature = "v0_3", feature = "v0_4"),
     deprecated(
         since = "0.3.0",
         note = "use `VesaDisplayDeviceSubpixelLayout` instead"
     )
 )]
-#[cfg_attr(not(docsrs), cfg(not(feature = "v0_3")))]
+#[cfg_attr(not(docsrs), cfg(not(any(feature = "v0_3", feature = "v0_4"))))]
 pub enum VesaDddbSubpixelLayout {
     Undefined = ffi::cta::di_cta_vesa_dddb_subpixel_layout_DI_CTA_VESA_DDDB_SUBPIXEL_UNDEFINED,
     RGB_VERT = ffi::cta::di_cta_vesa_dddb_subpixel_layout_DI_CTA_VESA_DDDB_SUBPIXEL_RGB_VERT,
@@ -1012,7 +1246,7 @@ pub enum VesaDddbSubpixelLayout {
 #[ffi(ffi::cta::di_cta_vesa_display_device_subpixel_layout)]
 #[repr(u32)]
 #[allow(non_camel_case_types)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub enum VesaDisplayDeviceSubpixelLayout {
     Undefined = ffi::cta::di_cta_vesa_display_device_subpixel_layout_DI_CTA_VESA_DISPLAY_DEVICE_SUBPIXEL_UNDEFINED,
     RGB_VERT = ffi::cta::di_cta_vesa_display_device_subpixel_layout_DI_CTA_VESA_DISPLAY_DEVICE_SUBPIXEL_RGB_VERT,
@@ -1033,10 +1267,10 @@ pub enum VesaDisplayDeviceSubpixelLayout {
 #[ffi(ffi::cta::di_cta_vesa_dddb_dithering_type)]
 #[repr(u32)]
 #[cfg_attr(
-    feature = "v0_3",
+    any(feature = "v0_3", feature = "v0_4"),
     deprecated(since = "0.3.0", note = "use `VesaDisplayDeviceDitheringType` instead")
 )]
-#[cfg_attr(not(docsrs), cfg(not(feature = "v0_3")))]
+#[cfg_attr(not(docsrs), cfg(not(any(feature = "v0_3", feature = "v0_4"))))]
 pub enum VesaDddbDitheringType {
     None = ffi::cta::di_cta_vesa_dddb_dithering_type_DI_CTA_VESA_DDDB_DITHERING_NONE,
     Spacial = ffi::cta::di_cta_vesa_dddb_dithering_type_DI_CTA_VESA_DDDB_DITHERING_SPACIAL,
@@ -1048,7 +1282,7 @@ pub enum VesaDddbDitheringType {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, FFIFrom)]
 #[ffi(ffi::cta::di_cta_vesa_display_device_dithering_type)]
 #[repr(u32)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub enum VesaDisplayDeviceDitheringType {
     None = ffi::cta::di_cta_vesa_display_device_dithering_type_DI_CTA_VESA_DISPLAY_DEVICE_DITHERING_NONE,
     Spacial = ffi::cta::di_cta_vesa_display_device_dithering_type_DI_CTA_VESA_DISPLAY_DEVICE_DITHERING_SPACIAL,
@@ -1059,13 +1293,13 @@ pub enum VesaDisplayDeviceDitheringType {
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_vesa_dddb_additional_primary_chromaticity)]
 #[cfg_attr(
-    feature = "v0_3",
+    any(feature = "v0_3", feature = "v0_4"),
     deprecated(
         since = "0.3.0",
         note = "use `VesaDisplayDeviceAdditionalPrimaryChromaticity` instead"
     )
 )]
-#[cfg_attr(not(docsrs), cfg(not(feature = "v0_3")))]
+#[cfg_attr(not(docsrs), cfg(not(any(feature = "v0_3", feature = "v0_4"))))]
 pub struct VesaDddbAdditionalPrimaryChromaticity {
     pub x: f32,
     pub y: f32,
@@ -1073,7 +1307,7 @@ pub struct VesaDddbAdditionalPrimaryChromaticity {
 
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_vesa_display_device_additional_primary_chromaticity)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub struct VesaDisplayDeviceAdditionalPrimaryChromaticity {
     pub x: f32,
     pub y: f32,
@@ -1083,13 +1317,13 @@ pub struct VesaDisplayDeviceAdditionalPrimaryChromaticity {
 #[ffi(ffi::cta::di_cta_vesa_dddb_frame_rate_conversion)]
 #[repr(u32)]
 #[cfg_attr(
-    feature = "v0_3",
+    any(feature = "v0_3", feature = "v0_4"),
     deprecated(
         since = "0.3.0",
         note = "use `VesaDisplayDeviceFrameRateConversion` instead"
     )
 )]
-#[cfg_attr(not(docsrs), cfg(not(feature = "v0_3")))]
+#[cfg_attr(not(docsrs), cfg(not(any(feature = "v0_3", feature = "v0_4"))))]
 pub enum VesaDddbFrameRateConversion {
     None = ffi::cta::di_cta_vesa_dddb_frame_rate_conversion_DI_CTA_VESA_DDDB_FRAME_RATE_CONVERSION_NONE,
     SingleBuffering = ffi::cta::di_cta_vesa_dddb_frame_rate_conversion_DI_CTA_VESA_DDDB_FRAME_RATE_CONVERSION_SINGLE_BUFFERING,
@@ -1100,7 +1334,7 @@ pub enum VesaDddbFrameRateConversion {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, FFIFrom)]
 #[ffi(ffi::cta::di_cta_vesa_display_device_frame_rate_conversion)]
 #[repr(u32)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub enum VesaDisplayDeviceFrameRateConversion {
     None = ffi::cta::di_cta_vesa_display_device_frame_rate_conversion_DI_CTA_VESA_DISPLAY_DEVICE_FRAME_RATE_CONVERSION_NONE,
     SingleBuffering = ffi::cta::di_cta_vesa_display_device_frame_rate_conversion_DI_CTA_VESA_DISPLAY_DEVICE_FRAME_RATE_CONVERSION_SINGLE_BUFFERING,
@@ -1112,13 +1346,13 @@ pub enum VesaDisplayDeviceFrameRateConversion {
 #[ffi(ffi::cta::di_cta_vesa_dddb_resp_time_transition)]
 #[repr(u32)]
 #[cfg_attr(
-    feature = "v0_3",
+    any(feature = "v0_3", feature = "v0_4"),
     deprecated(
         since = "0.3.0",
         note = "use `VesaDisplayDeviceRespTimeTransition` instead"
     )
 )]
-#[cfg_attr(not(docsrs), cfg(not(feature = "v0_3")))]
+#[cfg_attr(not(docsrs), cfg(not(any(feature = "v0_3", feature = "v0_4"))))]
 pub enum VesaDddbRespTimeTransition {
     BlackToWhite =
         ffi::cta::di_cta_vesa_dddb_resp_time_transition_DI_CTA_VESA_DDDB_RESP_TIME_BLACK_TO_WHITE,
@@ -1129,7 +1363,7 @@ pub enum VesaDddbRespTimeTransition {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, FFIFrom)]
 #[ffi(ffi::cta::di_cta_vesa_display_device_resp_time_transition)]
 #[repr(u32)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub enum VesaDisplayDeviceRespTimeTransition {
     BlackToWhite = ffi::cta::di_cta_vesa_display_device_resp_time_transition_DI_CTA_VESA_DISPLAY_DEVICE_RESP_TIME_BLACK_TO_WHITE,
     WhiteToBlack = ffi::cta::di_cta_vesa_display_device_resp_time_transition_DI_CTA_VESA_DISPLAY_DEVICE_RESP_TIME_WHITE_TO_BLACK,
@@ -1140,10 +1374,10 @@ pub enum VesaDisplayDeviceRespTimeTransition {
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_vesa_dddb)]
 #[cfg_attr(
-    feature = "v0_3",
+    any(feature = "v0_3", feature = "v0_4"),
     deprecated(since = "0.3.0", note = "use `VesaDisplayDeviceBlock` instead")
 )]
-#[cfg_attr(not(docsrs), cfg(not(feature = "v0_3")))]
+#[cfg_attr(not(docsrs), cfg(not(any(feature = "v0_3", feature = "v0_4"))))]
 pub struct VesaDddb {
     pub interface_type: VesaDddbInterfaceType,
     #[optional(0i32)]
@@ -1190,7 +1424,7 @@ pub struct VesaDddb {
 /// Block (DDDB) Standard version 1.
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_vesa_display_device_block)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub struct VesaDisplayDeviceBlock {
     pub interface_type: VesaDisplayDeviceInterfaceType,
     #[optional(0i32)]
@@ -1254,10 +1488,10 @@ pub struct ColorimetryBlock {
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_hdr_static_metadata_block_eotfs)]
 #[cfg_attr(
-    feature = "v0_3",
+    any(feature = "v0_3", feature = "v0_4"),
     deprecated(since = "0.3.0", note = "use `HdrStaticMetadataEotfs` instead")
 )]
-#[cfg_attr(not(docsrs), cfg(not(feature = "v0_3")))]
+#[cfg_attr(not(docsrs), cfg(not(any(feature = "v0_3", feature = "v0_4"))))]
 pub struct HdrStaticMetadataBlockEotfs {
     pub traditional_sdr: bool,
     pub traditional_hdr: bool,
@@ -1269,7 +1503,7 @@ pub struct HdrStaticMetadataBlockEotfs {
 /// block.
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_hdr_static_metadata_eotfs)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub struct HdrStaticMetadataEotfs {
     pub traditional_sdr: bool,
     pub traditional_hdr: bool,
@@ -1281,10 +1515,10 @@ pub struct HdrStaticMetadataEotfs {
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_hdr_static_metadata_block_descriptors)]
 #[cfg_attr(
-    feature = "v0_3",
+    any(feature = "v0_3", feature = "v0_4"),
     deprecated(since = "0.3.0", note = "use `HdrStaticMetadataDescriptors` instead")
 )]
-#[cfg_attr(not(docsrs), cfg(not(feature = "v0_3")))]
+#[cfg_attr(not(docsrs), cfg(not(any(feature = "v0_3", feature = "v0_4"))))]
 pub struct HdrStaticMetadataBlockDescriptors {
     pub type1: bool,
 }
@@ -1292,19 +1526,19 @@ pub struct HdrStaticMetadataBlockDescriptors {
 /// Supported static metadata descriptors for a CTA HDR static metadata block.
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_hdr_static_metadata_descriptors)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub struct HdrStaticMetadataDescriptors {
     pub type1: bool,
 }
 
-#[cfg(not(feature = "v0_3"))]
+#[cfg(not(any(feature = "v0_3", feature = "v0_4")))]
 pub type HdrStaticMetadataBlockFieldEotfs = HdrStaticMetadataBlockEotfs;
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub type HdrStaticMetadataBlockFieldEotfs = HdrStaticMetadataEotfs;
 
-#[cfg(not(feature = "v0_3"))]
+#[cfg(not(any(feature = "v0_3", feature = "v0_4")))]
 pub type HdrStaticMetadataBlockFieldDescriptors = HdrStaticMetadataBlockDescriptors;
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub type HdrStaticMetadataBlockFieldDescriptors = HdrStaticMetadataDescriptors;
 
 /// CTA HDR static metadata block, defined in section 7.5.13.
@@ -1326,17 +1560,17 @@ pub struct HdrStaticMetadataBlock {
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_hdr_dynamic_metadata_block_type1)]
 #[cfg_attr(
-    feature = "v0_3",
+    any(feature = "v0_3", feature = "v0_4"),
     deprecated(since = "0.3.0", note = "use `HdrDynamicMetadataType1` instead")
 )]
-#[cfg_attr(not(docsrs), cfg(not(feature = "v0_3")))]
+#[cfg_attr(not(docsrs), cfg(not(any(feature = "v0_3", feature = "v0_4"))))]
 pub struct HdrDynamicMetadataBlockType1 {
     pub type_1_hdr_metadata_version: u8,
 }
 
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_hdr_dynamic_metadata_type1)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub struct HdrDynamicMetadataType1 {
     pub type_1_hdr_metadata_version: u8,
 }
@@ -1344,10 +1578,10 @@ pub struct HdrDynamicMetadataType1 {
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_hdr_dynamic_metadata_block_type2)]
 #[cfg_attr(
-    feature = "v0_3",
+    any(feature = "v0_3", feature = "v0_4"),
     deprecated(since = "0.3.0", note = "use `HdrDynamicMetadataBlockType2` instead")
 )]
-#[cfg_attr(not(docsrs), cfg(not(feature = "v0_3")))]
+#[cfg_attr(not(docsrs), cfg(not(any(feature = "v0_3", feature = "v0_4"))))]
 pub struct HdrDynamicMetadataBlockType2 {
     pub ts_103_433_spec_version: u8,
     pub ts_103_433_1_capable: bool,
@@ -1357,7 +1591,7 @@ pub struct HdrDynamicMetadataBlockType2 {
 
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_hdr_dynamic_metadata_type2)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub struct HdrDynamicMetadataType2 {
     pub ts_103_433_spec_version: u8,
     pub ts_103_433_1_capable: bool,
@@ -1368,31 +1602,31 @@ pub struct HdrDynamicMetadataType2 {
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_hdr_dynamic_metadata_block_type3)]
 #[cfg_attr(
-    feature = "v0_3",
+    any(feature = "v0_3", feature = "v0_4"),
     deprecated(since = "0.3.0", note = "use `HdrDynamicMetadataType3` instead")
 )]
-#[cfg_attr(not(docsrs), cfg(not(feature = "v0_3")))]
+#[cfg_attr(not(docsrs), cfg(not(any(feature = "v0_3", feature = "v0_4"))))]
 pub struct HdrDynamicMetadataBlockType3 {}
 
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_hdr_dynamic_metadata_type3)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub struct HdrDynamicMetadataType3 {}
 
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_hdr_dynamic_metadata_block_type4)]
 #[cfg_attr(
-    feature = "v0_3",
+    any(feature = "v0_3", feature = "v0_4"),
     deprecated(since = "0.3.0", note = "use `HdrDynamicMetadataType4` instead")
 )]
-#[cfg_attr(not(docsrs), cfg(not(feature = "v0_3")))]
+#[cfg_attr(not(docsrs), cfg(not(any(feature = "v0_3", feature = "v0_4"))))]
 pub struct HdrDynamicMetadataBlockType4 {
     pub type_4_hdr_metadata_version: u8,
 }
 
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_hdr_dynamic_metadata_type4)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub struct HdrDynamicMetadataType4 {
     pub type_4_hdr_metadata_version: u8,
 }
@@ -1400,40 +1634,40 @@ pub struct HdrDynamicMetadataType4 {
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_hdr_dynamic_metadata_block_type256)]
 #[cfg_attr(
-    feature = "v0_3",
+    any(feature = "v0_3", feature = "v0_4"),
     deprecated(since = "0.3.0", note = "use `HdrDynamicMetadataType256` instead")
 )]
-#[cfg_attr(not(docsrs), cfg(not(feature = "v0_3")))]
+#[cfg_attr(not(docsrs), cfg(not(any(feature = "v0_3", feature = "v0_4"))))]
 pub struct HdrDynamicMetadataBlockType256 {
     pub graphics_overlay_flag_version: u8,
 }
 
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_hdr_dynamic_metadata_type256)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub struct HdrDynamicMetadataType256 {
     pub graphics_overlay_flag_version: u8,
 }
 
-#[cfg(not(feature = "v0_3"))]
+#[cfg(not(any(feature = "v0_3", feature = "v0_4")))]
 pub type HdrDynamicMetadataBlockFieldType1 = HdrDynamicMetadataBlockType1;
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub type HdrDynamicMetadataBlockFieldType1 = HdrDynamicMetadataType1;
-#[cfg(not(feature = "v0_3"))]
+#[cfg(not(any(feature = "v0_3", feature = "v0_4")))]
 pub type HdrDynamicMetadataBlockFieldType2 = HdrDynamicMetadataBlockType2;
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub type HdrDynamicMetadataBlockFieldType2 = HdrDynamicMetadataType2;
-#[cfg(not(feature = "v0_3"))]
+#[cfg(not(any(feature = "v0_3", feature = "v0_4")))]
 pub type HdrDynamicMetadataBlockFieldType3 = HdrDynamicMetadataBlockType3;
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub type HdrDynamicMetadataBlockFieldType3 = HdrDynamicMetadataType3;
-#[cfg(not(feature = "v0_3"))]
+#[cfg(not(any(feature = "v0_3", feature = "v0_4")))]
 pub type HdrDynamicMetadataBlockFieldType4 = HdrDynamicMetadataBlockType4;
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub type HdrDynamicMetadataBlockFieldType4 = HdrDynamicMetadataType4;
-#[cfg(not(feature = "v0_3"))]
+#[cfg(not(any(feature = "v0_3", feature = "v0_4")))]
 pub type HdrDynamicMetadataBlockFieldType256 = HdrDynamicMetadataBlockType256;
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub type HdrDynamicMetadataBlockFieldType256 = HdrDynamicMetadataType256;
 
 #[doc = " CTA HDR dynamic metadata block, defined in section 7.5.14."]
@@ -1456,8 +1690,8 @@ pub struct HdrDynamicMetadataBlock {
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_svd)]
 pub struct Svd {
-    pub vic: u8,
-    #[cfg(feature = "v0_3")]
+    pub vic: CtaVic,
+    #[cfg(any(feature = "v0_3", feature = "v0_4"))]
     pub original_index: u8,
     pub native: bool,
 }
@@ -1465,10 +1699,10 @@ pub struct Svd {
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_video_block)]
 #[wrap]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub struct VideoBlock {}
 
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 impl VideoBlockRef {
     /// Get an array of short video descriptors.
     pub fn svds(&self) -> impl Iterator<Item = Svd> {
@@ -1479,10 +1713,10 @@ impl VideoBlockRef {
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_ycbcr420_video_block)]
 #[wrap]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub struct Ycbcr420VideoBlock {}
 
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 impl Ycbcr420VideoBlockRef {
     /// Get an array of short video descriptors.
     pub fn svds(&self) -> impl Iterator<Item = Svd> {
@@ -1509,13 +1743,13 @@ pub enum VesaTransferCharacteristicsUsage {
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_vesa_transfer_characteristics)]
 #[cfg_attr(
-    feature = "v0_3",
+    any(feature = "v0_3", feature = "v0_4"),
     deprecated(
         since = "0.3.0",
         note = "use `VesaTransferCharacteristicsBlock` instead"
     )
 )]
-#[cfg_attr(not(docsrs), cfg(not(feature = "v0_3")))]
+#[cfg_attr(not(docsrs), cfg(not(any(feature = "v0_3", feature = "v0_4"))))]
 pub struct VesaTransferCharacteristics {
     pub usage: VesaTransferCharacteristicsUsage,
     pub points_len: u8,
@@ -1530,7 +1764,7 @@ pub struct VesaTransferCharacteristics {
 /// relative black level luminance.
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_vesa_transfer_characteristics_block)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub struct VesaTransferCharacteristicsBlock {
     pub usage: VesaTransferCharacteristicsUsage,
     pub points_len: u8,
@@ -1542,16 +1776,16 @@ pub struct VesaTransferCharacteristicsBlock {
 #[ffi(ffi::cta::di_cta_ycbcr420_cap_map)]
 #[wrap]
 #[cfg_attr(
-    feature = "v0_3",
+    any(feature = "v0_3", feature = "v0_4"),
     deprecated(
         since = "0.3.0",
         note = "use `VesaTransferCharacteristicsBlock` instead"
     )
 )]
-#[cfg_attr(not(docsrs), cfg(not(feature = "v0_3")))]
+#[cfg_attr(not(docsrs), cfg(not(any(feature = "v0_3", feature = "v0_4"))))]
 pub struct Ycbcr420CapMap {}
 
-#[cfg_attr(not(docsrs), cfg(not(feature = "v0_3")))]
+#[cfg_attr(not(docsrs), cfg(not(any(feature = "v0_3", feature = "v0_4"))))]
 impl Ycbcr420CapMapRef {
     /// Returns true if the SVD in regular Video Data Blocks at index `svd_index`
     /// supports YCbCr 4:2:0 subsampling.
@@ -1564,10 +1798,10 @@ impl Ycbcr420CapMapRef {
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_ycbcr420_cap_map_block)]
 #[wrap]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub struct Ycbcr420CapMapBlock {}
 
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 impl Ycbcr420CapMapBlockRef {
     /// Returns true if the SVD in regular Video Data Blocks at index `svd_index`
     /// supports YCbCr 4:2:0 subsampling.
@@ -1621,7 +1855,7 @@ impl InfoframeBlockRef {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, FFIFrom)]
 #[ffi(ffi::cta::di_cta_hdmi_audio_3d_channels)]
 #[repr(u32)]
-#[cfg(any(feature = "v0_2", feature = "v0_3"))]
+#[cfg(any(feature = "v0_2", feature = "v0_3", feature = "v0_4"))]
 pub enum HdmiAudio3DChannels {
     Unknown = ffi::cta::di_cta_hdmi_audio_3d_channels_DI_CTA_HDMI_AUDIO_3D_CHANNELS_UNKNOWN,
     _10_2 = ffi::cta::di_cta_hdmi_audio_3d_channels_DI_CTA_HDMI_AUDIO_3D_CHANNELS_10_2,
@@ -1633,13 +1867,13 @@ pub enum HdmiAudio3DChannels {
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_hdmi_audio_3d)]
 #[wrap]
-#[cfg(any(feature = "v0_2", feature = "v0_3"))]
+#[cfg(any(feature = "v0_2", feature = "v0_3", feature = "v0_4"))]
 pub struct HdmiAudio3d {
     pub channels: HdmiAudio3DChannels,
     pub speakers: SpeakerAllocation,
 }
 
-#[cfg(any(feature = "v0_2", feature = "v0_3"))]
+#[cfg(any(feature = "v0_2", feature = "v0_3", feature = "v0_4"))]
 impl HdmiAudio3dRef {
     pub fn sads(&self) -> impl Iterator<Item = Sad> {
         FFIIter::new(unsafe { (*self.0).sads })
@@ -1649,7 +1883,7 @@ impl HdmiAudio3dRef {
 /// HDMI Multi-Stream Audio
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_hdmi_audio_multi_stream)]
-#[cfg(any(feature = "v0_2", feature = "v0_3"))]
+#[cfg(any(feature = "v0_2", feature = "v0_3", feature = "v0_4"))]
 pub struct HdmiAudioMultiStream {
     pub max_streams: ::std::os::raw::c_int,
     pub supports_non_mixed: bool,
@@ -1659,13 +1893,13 @@ pub struct HdmiAudioMultiStream {
 #[derive(Debug, FFIFrom)]
 #[ffi(ffi::cta::di_cta_hdmi_audio_block)]
 #[wrap]
-#[cfg(any(feature = "v0_2", feature = "v0_3"))]
+#[cfg(any(feature = "v0_2", feature = "v0_3", feature = "v0_4"))]
 pub struct HdmiAudioBlock {
     #[ptr_deref]
     pub multi_stream: Option<HdmiAudioMultiStream>,
 }
 
-#[cfg(any(feature = "v0_2", feature = "v0_3"))]
+#[cfg(any(feature = "v0_2", feature = "v0_3", feature = "v0_4"))]
 impl HdmiAudioBlockRef {
     pub fn audio_3d(&self) -> Option<HdmiAudio3dRef> {
         HdmiAudio3dRef::from_ptr(unsafe { (*self.0).audio_3d })
@@ -1677,7 +1911,7 @@ impl HdmiAudioBlockRef {
 #[ffi(ffi::cta::di_cta_room_configuration)]
 #[cfg(feature = "v0_2")]
 #[cfg_attr(
-    feature = "v0_3",
+    any(feature = "v0_3", feature = "v0_4"),
     deprecated(since = "0.3.0", note = "use `RoomConfigurationBlock` instead")
 )]
 pub struct RoomConfiguration {
@@ -1695,7 +1929,7 @@ pub struct RoomConfiguration {
 /// Room Configuration Data Block, defined in section 7.5.15.
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_room_configuration_block)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub struct RoomConfigurationBlock {
     pub speakers: SpeakerAllocation,
     pub speaker_count: ::std::os::raw::c_int,
@@ -1711,7 +1945,7 @@ pub struct RoomConfigurationBlock {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, FFIFrom)]
 #[ffi(ffi::cta::di_cta_speaker_placement)]
 #[repr(u32)]
-#[cfg(any(feature = "v0_2", feature = "v0_3"))]
+#[cfg(any(feature = "v0_2", feature = "v0_3", feature = "v0_4"))]
 pub enum SpeakerPlacement {
     FL = ffi::cta::di_cta_speaker_placement_DI_CTA_SPEAKER_PLACEMENT_FL,
     FR = ffi::cta::di_cta_speaker_placement_DI_CTA_SPEAKER_PLACEMENT_FR,
@@ -1748,7 +1982,7 @@ pub enum SpeakerPlacement {
 #[ffi(ffi::cta::di_cta_speaker_locations)]
 #[cfg(feature = "v0_2")]
 #[cfg_attr(
-    feature = "v0_3",
+    any(feature = "v0_3", feature = "v0_4"),
     deprecated(since = "0.3.0", note = "use `SpeakerLocationBlock` instead")
 )]
 pub struct SpeakerLocations {
@@ -1764,7 +1998,7 @@ pub struct SpeakerLocations {
 /// Speaker Location Descriptor, defined in section 7.5.16.
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_speaker_location_descriptor)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub struct SpeakerLocationDescriptor {
     pub channel_index: ::std::os::raw::c_int,
     pub is_active: bool,
@@ -1779,10 +2013,10 @@ pub struct SpeakerLocationDescriptor {
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_speaker_location_block)]
 #[wrap]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub struct SpeakerLocationBlock {}
 
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 impl SpeakerLocationBlockRef {
     /// Get an array of speaker location descriptors.
     pub fn locations(&self) -> impl Iterator<Item = SpeakerLocationDescriptor> {
@@ -1793,7 +2027,7 @@ impl SpeakerLocationBlockRef {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, FFIFrom)]
 #[ffi(ffi::cta::di_cta_svr_type)]
 #[repr(u32)]
-#[cfg(any(feature = "v0_2", feature = "v0_3"))]
+#[cfg(any(feature = "v0_2", feature = "v0_3", feature = "v0_4"))]
 pub enum SvrType {
     VIC = ffi::cta::di_cta_svr_type_DI_CTA_SVR_TYPE_VIC,
     DtdIndex = ffi::cta::di_cta_svr_type_DI_CTA_SVR_TYPE_DTD_INDEX,
@@ -1804,19 +2038,19 @@ pub enum SvrType {
 /// Short Video Reference, defined in section 7.5.12.
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_svr)]
-#[cfg(any(feature = "v0_2", feature = "v0_3"))]
+#[cfg(any(feature = "v0_2", feature = "v0_3", feature = "v0_4"))]
 pub struct Svr {
     pub type_: SvrType,
-    pub vic: u8,
+    pub vic: CtaVic,
     pub dtd_index: u8,
     pub t7_t10_vtdb_index: u8,
 }
 /// A HDMI video format, not to be confused with a CTA-861 video format.
+#[cfg(all(any(feature = "v0_3", feature = "v0_4"), not(feature = "v0_4")))]
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_hdmi_video_format)]
-#[cfg(feature = "v0_3")]
 pub struct HdmiVideoFormat {
-    pub vic: u8,
+    pub vic: HdmiVic,
     pub h_active: i32,
     pub v_active: i32,
     pub h_front: i32,
@@ -1828,7 +2062,7 @@ pub struct HdmiVideoFormat {
     pub pixel_clock_hz: i64,
 }
 
-#[cfg(feature = "v0_3")]
+#[cfg(all(any(feature = "v0_3", feature = "v0_4"), not(feature = "v0_4")))]
 impl HdmiVideoFormat {
     /// Get a HDMI video format from a HDMI VIC.
     ///
@@ -1840,10 +2074,64 @@ impl HdmiVideoFormat {
     }
 }
 
+/// A HDMI video format, not to be confused with a CTA-861 video format.
+#[cfg(feature = "v0_4")]
+#[derive(Debug, Copy, Clone, FFIFrom)]
+#[ffi(ffi::hdmi_vic::di_hdmi_vic_video_format)]
+pub struct HdmiVideoFormat {
+    pub vic: HdmiVic,
+    pub h_active: i32,
+    pub v_active: i32,
+    pub h_front: i32,
+    pub v_front: i32,
+    pub h_sync: i32,
+    pub v_sync: i32,
+    pub h_back: i32,
+    pub v_back: i32,
+    pub pixel_clock_hz: i64,
+}
+
+#[cfg(feature = "v0_4")]
+impl HdmiVideoFormat {
+    /// Get a HDMI video format from a HDMI VIC.
+    ///
+    /// Returns `None` if the HDMI VIC is unknown.
+    pub fn from_vic(hdmi_vic: impl Into<HdmiVic>) -> Option<Self> {
+        let hdmi_vic = hdmi_vic.into();
+        HdmiVideoFormat::from_ptr(unsafe {
+            ffi::hdmi_vic::di_hdmi_vic_video_format_from_vic(ffi::hdmi_vic::di_hdmi_vic {
+                code: hdmi_vic.code,
+            })
+        })
+    }
+
+    /// Get a HDMI VIC from a HDMI video format.
+    ///
+    /// Returns code 0 if the video format is unknown.
+    pub fn to_vic(&self) -> HdmiVic {
+        let format = ffi::hdmi_vic::di_hdmi_vic_video_format {
+            vic: ffi::hdmi_vic::di_hdmi_vic {
+                code: self.vic.code,
+            },
+            h_active: self.h_active,
+            v_active: self.v_active,
+            h_front: self.h_front,
+            v_front: self.v_front,
+            h_sync: self.h_sync,
+            v_sync: self.v_sync,
+            h_back: self.h_back,
+            v_back: self.v_back,
+            pixel_clock_hz: self.pixel_clock_hz,
+        };
+
+        HdmiVic::from(unsafe { ffi::hdmi_vic::di_hdmi_vic_video_format_to_vic(&format) })
+    }
+}
+
 /// HDR10+ Vendor-Specific Video Data Block
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_hdr10plus_block)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub struct HDR10PlusBlock {
     pub version: ::std::os::raw::c_int,
     pub peak_lum: ::std::os::raw::c_int,
@@ -1854,7 +2142,7 @@ pub struct HDR10PlusBlock {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, FFIFrom)]
 #[ffi(ffi::cta::di_cta_dolby_video_colorimetry)]
 #[repr(u32)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub enum DolbyVideoColorimetry {
     BT709 = ffi::cta::di_cta_dolby_video_colorimetry_DI_CTA_DOLBY_VIDEO_COLORIMETRY_BT_709,
     P3D65 = ffi::cta::di_cta_dolby_video_colorimetry_DI_CTA_DOLBY_VIDEO_COLORIMETRY_P3_D65,
@@ -1864,7 +2152,7 @@ pub enum DolbyVideoColorimetry {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, FFIFrom)]
 #[ffi(ffi::cta::di_cta_dolby_video_yuv444)]
 #[repr(u32)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub enum DolbyVideoYuv444 {
     None = ffi::cta::di_cta_dolby_video_yuv444_DI_CTA_DOLBY_VIDEO_YUV444_NONE,
     _10Bits = ffi::cta::di_cta_dolby_video_yuv444_DI_CTA_DOLBY_VIDEO_YUV444_10_BITS,
@@ -1874,7 +2162,7 @@ pub enum DolbyVideoYuv444 {
 /// Dolby Video Version 0 Data
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_dolby_video_block_v0)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub struct DolbyVideoBlockV0 {
     pub yuv422_12bit: bool,
     pub global_dimming: bool,
@@ -1896,7 +2184,7 @@ pub struct DolbyVideoBlockV0 {
 /// Dolby Video Version 1 Data
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_dolby_video_block_v1)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub struct DolbyVideoBlockV1 {
     pub yuv422_12bit: bool,
     pub global_dimming: bool,
@@ -1918,7 +2206,7 @@ pub struct DolbyVideoBlockV1 {
 /// Dolby Video Version 2 Data
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_dolby_video_block_v2)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub struct DolbyVideoBlockV2 {
     pub yuv422_12bit: bool,
     pub global_dimming: bool,
@@ -1942,7 +2230,7 @@ pub struct DolbyVideoBlockV2 {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, FFIFrom)]
 #[ffi(ffi::cta::di_cta_dolby_video_version)]
 #[repr(u32)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub enum DolbyVideoVersion {
     Version0 = ffi::cta::di_cta_dolby_video_version_DI_CTA_DOLBY_VIDEO_VERSION0,
     Version1 = ffi::cta::di_cta_dolby_video_version_DI_CTA_DOLBY_VIDEO_VERSION1,
@@ -1952,7 +2240,7 @@ pub enum DolbyVideoVersion {
 /// Dolby Video Data Block
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_dolby_video_block)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub struct DolbyVideoBlock {
     pub version: DolbyVideoVersion,
     #[ptr_deref]
@@ -1966,7 +2254,7 @@ pub struct DolbyVideoBlock {
 /// Type VII Video Timing Data Block, defined in section 7.5.17.1
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_type_vii_timing_block)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub struct VIITimingBlock {
     #[cast_as(*const ffi::displayid::di_displayid_type_i_ii_vii_timing)]
     #[ptr_deref]
@@ -1978,7 +2266,7 @@ pub struct VIITimingBlock {
 /// This block is defined in HDMI 1.4b section 8.3.2.
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_vendor_hdmi_block)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 #[wrap]
 pub struct VendorHdmiBlock {
     pub source_phys_addr: u16,
@@ -2015,11 +2303,25 @@ pub struct VendorHdmiBlock {
     pub interlaced_audio_latency: ::std::os::raw::c_int,
 }
 
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 impl VendorHdmiBlockRef {
     /// Get the vics from the hdmi block.
-    pub fn vics(&self) -> &[u8] {
-        unsafe { std::slice::from_raw_parts((*self.0).vics, (*self.0).vics_len) }
+    pub fn vics(&self) -> &[HdmiVic] {
+        unsafe {
+            let block = &*self.0;
+            if block.vics.is_null() {
+                &[]
+            } else {
+                #[cfg(not(feature = "v0_4"))]
+                {
+                    std::slice::from_raw_parts(block.vics, block.vics_len)
+                }
+                #[cfg(feature = "v0_4")]
+                {
+                    std::slice::from_raw_parts(block.vics as *const HdmiVic, block.vics_len)
+                }
+            }
+        }
     }
 }
 
@@ -2027,7 +2329,7 @@ impl VendorHdmiBlockRef {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, FFIFrom)]
 #[ffi(ffi::cta::di_cta_hdmi_frl)]
 #[repr(u32)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub enum HdmiFrl {
     Unsupported = ffi::cta::di_cta_hdmi_frl_DI_CTA_HDMI_FRL_UNSUPPORTED,
     _3GBps3Lanes = ffi::cta::di_cta_hdmi_frl_DI_CTA_HDMI_FRL_3GBPS_3LANES,
@@ -2041,7 +2343,7 @@ pub enum HdmiFrl {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, FFIFrom)]
 #[ffi(ffi::cta::di_cta_hdmi_dsc_max_slices)]
 #[repr(u32)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub enum HdmiDscMaxSlices {
     Unsupported = ffi::cta::di_cta_hdmi_dsc_max_slices_DI_CTA_HDMI_DSC_MAX_SLICES_UNSUPPORTED,
     _1_340MHZ = ffi::cta::di_cta_hdmi_dsc_max_slices_DI_CTA_HDMI_DSC_MAX_SLICES_1_340MHZ,
@@ -2056,7 +2358,7 @@ pub enum HdmiDscMaxSlices {
 /// Display Stream Compression (DSC) support.
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_hdmi_dsc)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub struct HdmiDsc {
     pub supports_10bpc: bool,
     pub supports_12bpc: bool,
@@ -2073,7 +2375,7 @@ pub struct HdmiDsc {
 /// the HDMI Forum Sink Capability Data Block (HF-SCDB).
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_hdmi_scds)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub struct HdmiScds {
     pub version: ::std::os::raw::c_int,
     pub max_tmds_char_rate_mhz: ::std::os::raw::c_int,
@@ -2111,7 +2413,7 @@ pub struct HdmiScds {
 /// This block is defined in HDMI 2.1 section 10.3.2.
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_vendor_hdmi_forum_block)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub struct VendorHdmiForumBlock {
     pub scds: HdmiScds,
 }
@@ -2121,7 +2423,7 @@ pub struct VendorHdmiForumBlock {
 /// This block is defined in HDMI 2.1a
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_hdmi_forum_sink_cap)]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub struct HdmiForumSinkCap {
     pub scds: HdmiScds,
 }
@@ -2130,10 +2432,10 @@ pub struct HdmiForumSinkCap {
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::cta::di_cta_video_format_pref_block)]
 #[wrap]
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub struct VideoFormatPrefBlock {}
 
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 impl VideoFormatPrefBlockRef {
     /// Get the svrs of the pref block
     pub fn svrs(&self) -> impl Iterator<Item = Svr> {

@@ -389,14 +389,22 @@ impl StandardTimingRef {
     ///
     /// `None` is returned if the standard timing doesn't have a DMT.
     pub fn dmt(&self) -> Option<crate::dmt::Timing> {
+        #[cfg(not(feature = "v0_4"))]
         let dmt = unsafe { ffi::edid::di_edid_standard_timing_get_dmt(self.0) };
+        #[cfg(feature = "v0_4")]
+        let dmt = unsafe {
+            ffi::dmt::di_dmt_timing_from_edid_standard_timing(
+                self.0 as *const ffi::dmt::di_edid_standard_timing,
+            )
+        };
+
+        #[cfg(not(feature = "v0_4"))]
+        let dmt = dmt as *const ffi::dmt::di_dmt_timing;
 
         if dmt.is_null() {
             None
         } else {
-            Some(crate::dmt::Timing::from(unsafe {
-                *(dmt as *const ffi::dmt::di_dmt_timing)
-            }))
+            Some(crate::dmt::Timing::from(unsafe { *dmt }))
         }
     }
 }
@@ -595,11 +603,60 @@ impl DisplayDescriptorRef {
     ///
     /// Returns `None` if the display descriptor tag isn't
     /// DI_EDID_DISPLAY_DESCRIPTOR_ESTABLISHED_TIMINGS_III.
+    #[cfg(not(feature = "v0_4"))]
     pub fn established_timings_iii(&self) -> impl Iterator<Item = dmt::Timing> {
         FFIIter::new(unsafe {
             ffi::edid::di_edid_display_descriptor_get_established_timings_iii(self.0)
                 as *const *const ffi::dmt::di_dmt_timing
         })
+    }
+
+    /// Get a list of established timings III from an EDID display descriptor.
+    ///
+    /// Returns `None` if the display descriptor tag isn't
+    /// DI_EDID_DISPLAY_DESCRIPTOR_ESTABLISHED_TIMINGS_III.
+    #[cfg(feature = "v0_4")]
+    pub fn established_timings_iii(&self) -> impl Iterator<Item = dmt::Timing> {
+        let timings =
+            unsafe { ffi::edid::di_edid_display_descriptor_get_established_timings_iii(self.0) };
+
+        let codes: &[ffi::dmt::di_dmt_code] = if timings.is_null() {
+            &[]
+        } else {
+            let len = unsafe { (*timings).dmt_codes_len };
+            let ptr = unsafe { (*timings).dmt_codes as *const ffi::dmt::di_dmt_code };
+            if len == 0 || ptr.is_null() {
+                &[]
+            } else {
+                unsafe { std::slice::from_raw_parts(ptr, len) }
+            }
+        };
+
+        codes
+            .iter()
+            .filter_map(|code| dmt::Timing::from_code(dmt::Code::from(*code)))
+    }
+
+    /// Get a list of DMT codes for established timings III from an EDID display
+    /// descriptor.
+    #[cfg(feature = "v0_4")]
+    pub fn established_timings_iii_codes(&self) -> impl Iterator<Item = dmt::Code> {
+        let timings =
+            unsafe { ffi::edid::di_edid_display_descriptor_get_established_timings_iii(self.0) };
+
+        let codes: &[ffi::dmt::di_dmt_code] = if timings.is_null() {
+            &[]
+        } else {
+            let len = unsafe { (*timings).dmt_codes_len };
+            let ptr = unsafe { (*timings).dmt_codes as *const ffi::dmt::di_dmt_code };
+            if len == 0 || ptr.is_null() {
+                &[]
+            } else {
+                unsafe { std::slice::from_raw_parts(ptr, len) }
+            }
+        };
+
+        codes.iter().map(|code| dmt::Code::from(*code))
     }
 
     /// Get the contents of a Display Color Management (DCM) Data descriptor.

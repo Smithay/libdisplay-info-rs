@@ -144,7 +144,7 @@ impl DataBlockRef {
     /// Get type II timings from a DisplayID data block.
     /// Returns `None` if the data block tag isn't
     /// DI_DISPLAYID_DATA_BLOCK_TYPE_II_TIMING.
-    #[cfg(any(feature = "v0_2", feature = "v0_3"))]
+    #[cfg(any(feature = "v0_2", feature = "v0_3", feature = "v0_4"))]
     pub fn type_ii_timings(&self) -> impl Iterator<Item = TypeIIIVIITiming> {
         FFIIter::new(unsafe { ffi::displayid::di_displayid_data_block_get_type_ii_timings(self.0) })
     }
@@ -152,11 +152,28 @@ impl DataBlockRef {
     /// Get type III timings from a DisplayID data block.
     /// Returns `None` if the data block tag isn't
     /// DI_DISPLAYID_DATA_BLOCK_TYPE_III_TIMING.
-    #[cfg(any(feature = "v0_2", feature = "v0_3"))]
+    #[cfg(any(feature = "v0_2", feature = "v0_3", feature = "v0_4"))]
     pub fn type_iii_timings(&self) -> impl Iterator<Item = TypeIIITiming> {
         FFIIter::new(unsafe {
             ffi::displayid::di_displayid_data_block_get_type_iii_timings(self.0)
         })
+    }
+
+    /// Get type IV timing from a DisplayID data block.
+    ///
+    /// Returns `None` if the data block tag isn't
+    /// DI_DISPLAYID_DATA_BLOCK_TYPE_IV_TIMING.
+    #[cfg(feature = "v0_4")]
+    pub fn type_iv_timing(&self) -> Option<TypeIVTiming> {
+        TypeIVTiming::from_ptr(unsafe {
+            ffi::displayid::di_displayid_data_block_get_type_iv_timing(self.0)
+        })
+    }
+
+    /// Get type IV timing from a DisplayID data block.
+    #[cfg(feature = "v0_4")]
+    pub fn type_iv_timings(&self) -> Option<TypeIVTiming> {
+        self.type_iv_timing()
     }
 
     /// Get tiled display topology from a DisplayID data block.
@@ -262,7 +279,7 @@ pub struct TypeIIIVIITiming {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, FFIFrom)]
 #[ffi(ffi::displayid::di_displayid_type_iii_timing_algo)]
 #[repr(u32)]
-#[cfg(any(feature = "v0_2", feature = "v0_3"))]
+#[cfg(any(feature = "v0_2", feature = "v0_3", feature = "v0_4"))]
 pub enum TyoeIIITimingAlgo {
     CvtStandardBlanking = ffi::displayid::di_displayid_type_iii_timing_algo_DI_DISPLAYID_TYPE_III_TIMING_CVT_STANDARD_BLANKING,
     CvtReducedBlacking = ffi::displayid::di_displayid_type_iii_timing_algo_DI_DISPLAYID_TYPE_III_TIMING_CVT_REDUCED_BLANKING,
@@ -271,7 +288,7 @@ pub enum TyoeIIITimingAlgo {
 /// Type I timing, defined in section 4.4.1.
 #[derive(Debug, Copy, Clone, FFIFrom)]
 #[ffi(ffi::displayid::di_displayid_type_iii_timing)]
-#[cfg(any(feature = "v0_2", feature = "v0_3"))]
+#[cfg(any(feature = "v0_2", feature = "v0_3", feature = "v0_4"))]
 pub struct TypeIIITiming {
     pub preferred: bool,
     pub algo: TyoeIIITimingAlgo,
@@ -279,6 +296,103 @@ pub struct TypeIIITiming {
     pub horiz_active: i32,
     pub interlaced: bool,
     pub refresh_rate_hz: i32,
+}
+
+/// Type IV timing, Timing Code Type.
+#[cfg(feature = "v0_4")]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, FFIFrom)]
+#[ffi(ffi::displayid::di_displayid_type_iv_timing_code_type)]
+#[repr(u32)]
+pub enum TypeIVTimingCodeType {
+    Dmt = ffi::displayid::di_displayid_type_iv_timing_code_type_DI_DISPLAYID_TYPE_IV_TIMING_CODE_TYPE_DMT,
+    VicCta = ffi::displayid::di_displayid_type_iv_timing_code_type_DI_DISPLAYID_TYPE_IV_TIMING_CODE_TYPE_VIC_CTA,
+    VicHdmi = ffi::displayid::di_displayid_type_iv_timing_code_type_DI_DISPLAYID_TYPE_IV_TIMING_CODE_TYPE_VIC_HDMI,
+}
+
+#[cfg(feature = "v0_4")]
+impl TypeIVTimingCodeType {
+    #[allow(non_upper_case_globals)]
+    pub const DMT: Self = Self::Dmt;
+    #[allow(non_upper_case_globals)]
+    pub const VIC_CTA: Self = Self::VicCta;
+    #[allow(non_upper_case_globals)]
+    pub const VIC_HDMI: Self = Self::VicHdmi;
+}
+
+/// Type IV timing, defined in section 4.4.4.
+#[cfg(feature = "v0_4")]
+#[derive(Debug, Copy, Clone)]
+pub struct TypeIVTiming {
+    pub type_: TypeIVTimingCodeType,
+    pub codes_len: usize,
+    dmts: *const ffi::displayid::di_dmt_code,
+    cta_vics: *const ffi::displayid::di_cta_vic,
+    hdmi_vics: *const ffi::displayid::di_hdmi_vic,
+}
+
+#[cfg(feature = "v0_4")]
+impl TypeIVTiming {
+    pub(crate) fn from_ptr(
+        ptr: *const ffi::displayid::di_displayid_type_iv_timing,
+    ) -> Option<Self> {
+        if ptr.is_null() {
+            None
+        } else {
+            let value = unsafe { *ptr };
+
+            Some(Self {
+                type_: TypeIVTimingCodeType::from(value.type_),
+                codes_len: value.codes_len,
+                dmts: value.dmts,
+                cta_vics: value.cta_vics,
+                hdmi_vics: value.hdmi_vics,
+            })
+        }
+    }
+
+    /// Get the DMT timing codes, if the timing code type is DMT.
+    pub fn dmts(&self) -> &[crate::dmt::Code] {
+        if self.dmts.is_null() || self.codes_len == 0 {
+            &[]
+        } else {
+            unsafe {
+                std::slice::from_raw_parts(self.dmts as *const crate::dmt::Code, self.codes_len)
+            }
+        }
+    }
+
+    /// Get the DMT timing codes, if the timing code type is DMT.
+    pub fn dmt_codes(&self) -> &[crate::dmt::Code] {
+        self.dmts()
+    }
+
+    /// Get the CTA VICs, if the timing code type is CTA VIC.
+    pub fn cta_vics(&self) -> &[crate::cta::CtaVic] {
+        if self.cta_vics.is_null() || self.codes_len == 0 {
+            &[]
+        } else {
+            unsafe {
+                std::slice::from_raw_parts(
+                    self.cta_vics as *const crate::cta::CtaVic,
+                    self.codes_len,
+                )
+            }
+        }
+    }
+
+    /// Get the HDMI VICs, if the timing code type is HDMI VIC.
+    pub fn hdmi_vics(&self) -> &[crate::cta::HdmiVic] {
+        if self.hdmi_vics.is_null() || self.codes_len == 0 {
+            &[]
+        } else {
+            unsafe {
+                std::slice::from_raw_parts(
+                    self.hdmi_vics as *const crate::cta::HdmiVic,
+                    self.codes_len,
+                )
+            }
+        }
+    }
 }
 
 /// Behavior when more than 1 tile and less than total number of tiles are driven

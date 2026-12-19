@@ -12,6 +12,50 @@ use libdisplay_info::{
     info::Info,
 };
 
+#[cfg(not(any(feature = "v0_3", feature = "v0_4")))]
+use cta::{VesaDddb as VesaDddbType, VesaDddbInterfaceType};
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
+use libdisplay_info::displayid2::DisplayId2;
+
+#[cfg(feature = "v0_4")]
+fn vic_code(vic: cta::CtaVic) -> u8 {
+    u8::from(vic)
+}
+
+#[cfg(not(feature = "v0_4"))]
+fn vic_code(vic: cta::CtaVic) -> u8 {
+    vic
+}
+
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
+use cta::{
+    VesaDisplayDeviceBlock as VesaDddbType, VesaDisplayDeviceInterfaceType as VesaDddbInterfaceType,
+};
+
+#[cfg(not(any(feature = "v0_3", feature = "v0_4")))]
+use cta::VesaTransferCharacteristics as VesaTransferCharacteristicsType;
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
+use cta::VesaTransferCharacteristicsBlock as VesaTransferCharacteristicsType;
+
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
+type Ycbcr420CapMapType = cta::Ycbcr420CapMapBlockRef;
+#[cfg(not(any(feature = "v0_3", feature = "v0_4")))]
+type Ycbcr420CapMapType = cta::Ycbcr420CapMapRef;
+
+fn video_svds(data_block: &cta::DataBlockRef) -> Vec<cta::Svd> {
+    #[cfg(any(feature = "v0_3", feature = "v0_4"))]
+    {
+        data_block
+            .video()
+            .map(|video| video.svds().collect())
+            .unwrap_or_default()
+    }
+    #[cfg(not(any(feature = "v0_3", feature = "v0_4")))]
+    {
+        data_block.svds().collect()
+    }
+}
+
 pub fn main() -> anyhow::Result<()> {
     let Some(path) = std::env::args().nth(1) else {
         eprintln!("no path specified");
@@ -293,7 +337,7 @@ fn print_standard_timing(timing_ref: &StandardTimingRef) {
         let horiz_freq_hz = dmt.pixel_clock_hz as f64 / horiz_total as f64;
         let pixel_clock_mhz = dmt.pixel_clock_hz as f64 / (1000 * 1000) as f64;
 
-        print!("DMT {:02x}", dmt.dmt_id);
+        print!("DMT {:02x}", dmt.dmt_id());
 
         (refresh, horiz_freq_hz, pixel_clock_mhz)
     } else {
@@ -610,7 +654,7 @@ fn print_dmt_timing(t: dmt::Timing) {
     let horiz_freq_hz = t.pixel_clock_hz / horiz_total;
     let pixel_clock_mhz = t.pixel_clock_hz as f64 / (1000f64 * 1000f64);
 
-    print!("      DMT {:02}:", t.dmt_id);
+    print!("      DMT {:02}:", t.dmt_id());
     print!(" {:5}x{:-5}", t.horiz_video, t.vert_video);
     print!(" {:10.6} Hz", refresh);
     //print!(" {:3}:{:-3}", horiz_ratio, vert_ratio);
@@ -764,7 +808,13 @@ fn print_ext(ext: &ExtensionRef, ext_index: usize) {
             print_cta(CTA::from_extension(ext).unwrap());
         }
         edid::ExtensionTag::DisplayId => {
-            print_displayid(DisplayId::from_extension(ext).unwrap());
+            if let Some(displayid) = DisplayId::from_extension(ext) {
+                print_displayid(displayid);
+            }
+            #[cfg(any(feature = "v0_3", feature = "v0_4"))]
+            if let Some(displayid2) = DisplayId2::from_extension(ext) {
+                print_displayid2(displayid2);
+            }
         }
         _ => {}
     }
@@ -794,13 +844,24 @@ fn print_cta(cta: CTA<'_>) {
 
         match tag {
             cta::DataBlockTag::Video => {
-                for svd in data_block.svds() {
+                for svd in video_svds(data_block) {
                     print_cta_svd(svd);
                 }
             }
             cta::DataBlockTag::Ycbcr420 => {
-                for svd in data_block.ycbcr420_svds() {
-                    print_cta_svd(svd);
+                #[cfg(any(feature = "v0_3", feature = "v0_4"))]
+                {
+                    if let Some(video) = data_block.ycbcr420_video() {
+                        for svd in video.svds() {
+                            print_cta_svd(svd);
+                        }
+                    }
+                }
+                #[cfg(not(any(feature = "v0_3", feature = "v0_4")))]
+                {
+                    for svd in data_block.ycbcr420_svds() {
+                        print_cta_svd(svd);
+                    }
                 }
             }
             cta::DataBlockTag::SpeakerAlloc => {
@@ -899,6 +960,9 @@ fn print_cta(cta: CTA<'_>) {
                 );
             }
             cta::DataBlockTag::VesaDisplayDevice => {
+                #[cfg(any(feature = "v0_3", feature = "v0_4"))]
+                let vesa_dddb = data_block.vesa_display_device().unwrap();
+                #[cfg(not(any(feature = "v0_3", feature = "v0_4")))]
                 let vesa_dddb = data_block.vesa_dddb().unwrap();
                 print_cta_vesa_dddb(vesa_dddb);
             }
@@ -948,8 +1012,19 @@ fn print_cta(cta: CTA<'_>) {
                 print_cta_vesa_transfer_characteristics(transfer_characteristics);
             }
             cta::DataBlockTag::Audio => {
-                for sad in data_block.sads() {
-                    print_cta_sad(sad);
+                #[cfg(any(feature = "v0_3", feature = "v0_4"))]
+                {
+                    if let Some(audio) = data_block.audio() {
+                        for sad in audio.sads() {
+                            print_cta_sad(sad);
+                        }
+                    }
+                }
+                #[cfg(not(any(feature = "v0_3", feature = "v0_4")))]
+                {
+                    for sad in data_block.sads() {
+                        print_cta_sad(sad);
+                    }
                 }
             }
             cta::DataBlockTag::Ycbcr420CapMap => {
@@ -1012,13 +1087,52 @@ fn print_displayid(displayid: DisplayId<'_>) {
                 let tiled_topo = data_block.tiled_topo().unwrap();
                 print_displayid_tiled_topo(tiled_topo);
             }
+            #[cfg(feature = "v0_4")]
+            libdisplay_info::displayid::DataBlockTag::TypIVTiming => {
+                if let Some(timing) = data_block.type_iv_timing() {
+                    println!("    Type: {:?}", timing.type_);
+                    match timing.type_ {
+                        displayid::TypeIVTimingCodeType::Dmt => {
+                            for code in timing.dmts() {
+                                print_dmt_timing(dmt::Timing::from_code(*code).unwrap());
+                            }
+                        }
+                        displayid::TypeIVTimingCodeType::VicCta => {
+                            println!("    CTA VICs: {:?}", timing.cta_vics());
+                        }
+                        displayid::TypeIVTimingCodeType::VicHdmi => {
+                            println!("    HDMI VICs: {:?}", timing.hdmi_vics());
+                        }
+                    }
+                }
+            }
             _ => {}
         }
     }
 }
 
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
+fn print_displayid2(displayid2: DisplayId2<'_>) {
+    println!("  Version: 2.{}", displayid2.revision());
+    println!(
+        "  Product Primary Use Case: {:?}",
+        displayid2.product_primary_use_case()
+    );
+
+    #[cfg(feature = "v0_4")]
+    for data_block in displayid2.data_blocks() {
+        let tag = data_block.tag();
+        println!("  {:?}:", tag);
+        if let Some(cta_data_blocks) = data_block.cta_data_blocks() {
+            for cta_data_block in cta_data_blocks {
+                println!("    {:?}:", cta_data_block.tag());
+            }
+        }
+    }
+}
+
 fn print_cta_svd(svd: cta::Svd) {
-    print_vic(svd.vic);
+    print_vic(vic_code(svd.vic));
     if svd.native {
         print!(" (native)");
     }
@@ -1309,11 +1423,11 @@ fn print_cta_sad(sad: cta::Sad) {
     }
 }
 
-fn print_cta_vesa_dddb(dddb: cta::VesaDddb) {
+fn print_cta_vesa_dddb(dddb: VesaDddbType) {
     print!("    Interface Type: {:?}", dddb.interface_type);
     if let Some(num_channels) = dddb.num_channels {
         let kind = match dddb.interface_type {
-            cta::VesaDddbInterfaceType::LVDS | cta::VesaDddbInterfaceType::RSDS => "lanes",
+            VesaDddbInterfaceType::LVDS | VesaDddbInterfaceType::RSDS => "lanes",
             _ => "channels",
         };
         print!(" {} {}", num_channels, kind);
@@ -1440,7 +1554,7 @@ fn print_cta_vesa_dddb(dddb: cta::VesaDddb) {
     );
 }
 
-fn print_cta_vesa_transfer_characteristics(tf: cta::VesaTransferCharacteristics) {
+fn print_cta_vesa_transfer_characteristics(tf: VesaTransferCharacteristicsType) {
     print!("    {:?}", tf.usage);
 
     print!(" transfer characteristics:");
@@ -1450,13 +1564,13 @@ fn print_cta_vesa_transfer_characteristics(tf: cta::VesaTransferCharacteristics)
     println!();
 }
 
-fn print_ycbcr420_cap_map(cta: &cta::CTA<'_>, map: cta::Ycbcr420CapMapRef) {
+fn print_ycbcr420_cap_map(cta: &cta::CTA<'_>, map: Ycbcr420CapMapType) {
     for data_block in cta.data_blocks() {
         if data_block.tag() != cta::DataBlockTag::Video {
             continue;
         }
 
-        for (index, svd) in data_block.svds().enumerate() {
+        for (index, svd) in video_svds(data_block).into_iter().enumerate() {
             if map.di_cta_ycbcr420_cap_map_supported(index) {
                 print_cta_svd(svd)
             }

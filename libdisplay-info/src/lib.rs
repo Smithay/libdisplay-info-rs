@@ -7,20 +7,26 @@ use std::{
 
 #[cfg(not(docsrs))]
 mod feature_check {
-    #[cfg(all(feature = "v0_2", feature = "v0_3"))]
-    compile_error!("Either feature \"v0_2\" or \"v0_3\" must be enabled, but not both.");
+    #[cfg(any(
+        all(feature = "v0_2", feature = "v0_3"),
+        all(feature = "v0_2", feature = "v0_4"),
+        all(feature = "v0_3", feature = "v0_4")
+    ))]
+    compile_error!("Only one of features \"v0_2\", \"v0_3\" or \"v0_4\" can be enabled.");
 }
 
 pub use libdisplay_info_sys as ffi;
 
 pub mod cta;
+pub mod cta_vic;
 pub mod cvt;
 pub mod displayid;
-#[cfg(feature = "v0_3")]
+#[cfg(any(feature = "v0_3", feature = "v0_4"))]
 pub mod displayid2;
 pub mod dmt;
 pub mod edid;
 pub mod gtf;
+pub mod hdmi_vic;
 pub mod info;
 
 /// Get the [`String`] from an owned ffi ptr
